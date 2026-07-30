@@ -1,4 +1,4 @@
-# 🧭 The Explorers Guild
+# 🧭 The Explorer Society
 
 Web app (PWA) que converteix el viatge familiar en una **aventura gamificada d'exploració i aprenentatge**, a l'estil Duolingo / Airbnb / Pokémon GO. En català, mobile-first, 100% offline.
 
@@ -6,7 +6,7 @@ Públic: famílies amb nens de 8 a 15 anys. To: divertit, modern, optimista i vi
 
 ## Concepte
 
-Ets un membre de **The Explorers Guild** i la teva missió és arribar a **Master Explorer**. Cada ciutat és un nivell, cada lloc una missió, cada descobriment un segell, i cada país amaga una **relíquia cultural**.
+Ets un membre de **The Explorer Society** i la teva missió és arribar a **Master Explorer**. Cada ciutat és un nivell, cada lloc una missió, cada descobriment un segell, i cada país amaga una **relíquia cultural**.
 
 ## Funcionalitats
 

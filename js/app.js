@@ -1,5 +1,5 @@
 /* =========================================================================
-   APP v2 — The Explorers Guild (repte familiar). Router + pantalles.
+   APP v2 — The Explorer Society (repte familiar). Router + pantalles.
    ========================================================================= */
 
 const App = (() => {
@@ -28,10 +28,10 @@ const App = (() => {
 
   function greeting() { const h = new Date().getHours(); return h < 6 ? "Bona nit" : h < 13 ? "Bon dia" : h < 20 ? "Bona tarda" : "Bona nit"; }
   function daysUntil() { const start = new Date(GUILD.meta.startDate + "T00:00:00"); const n = new Date(); const t = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((start - t) / 86400000); }
-  function bar(pct, cls = "") { return `<div class="bar ${cls}"><span style="width:${Math.round(pct * 100)}%"></span></div>`; }
+  function bar(pct, cls = "", color) { const c = color ? `;background:${color}` : ""; return `<div class="bar ${cls}"><span style="width:${Math.round(pct * 100)}%${c}"></span></div>`; }
 
   /* ===================== ONBOARDING ===================== */
-  let obStep = 0;
+  let obStep = 0, forceOnboard = false;
   function viewOnboard() {
     const it = GUILD_INTRO[obStep];
     const last = obStep === GUILD_INTRO.length - 1;
@@ -40,7 +40,7 @@ const App = (() => {
         <div class="ob-skip" onclick="App.skipOnboard()">Salta</div>
         <div class="ob-art"><div class="ob-ic" style="--c:${["#5f7d2a","#4e9d4e","#2c5220"][obStep]}">${UI.icon(it.icon, 76)}</div></div>
         <div class="ob-body">
-          <div class="ob-kicker">THE EXPLORERS GUILD</div>
+          <div class="ob-kicker">THE EXPLORER SOCIETY</div>
           <h1 class="ob-title">${esc(it.title)}</h1>
           <p class="ob-text">${esc(it.text)}</p>
         </div>
@@ -83,20 +83,20 @@ const App = (() => {
     let dayCard;
     if (t) dayCard = dayCardHTML(t.city, t.day, "Avui · Dia " + t.day.day);
     else if (dleft > 0) dayCard = dayCardHTML(GUILD.cities[0], GUILD.cities[0].agenda[0], "L'aventura comença · Dia 1");
-    else dayCard = `<div class="done-all">${UI.mascot(84)}<b>Quin viatge!</b><span>Heu completat l'aventura 👑</span></div>`;
+    else dayCard = `<div class="done-all"><div class="done-ic">${UI.icon("crown", 40)}</div><b>Quin viatge!</b><span>Heu completat l'aventura</span></div>`;
 
     return `
-      <div class="home-hero">
+      <div class="home-hero" style="--rc:${r.cur.color}">
         <div class="hh-top">
           <div>
             <div class="hh-hi">${greeting()}, <b>exploradors</b></div>
             <div class="hh-sub">${hereCity ? `Sou a <b>${esc(hereCity.name)}</b> ${hereCity.flag}` : dleft > 0 ? `Falten <b>${dleft} dies</b> per l'aventura` : "L'aventura ha començat"}</div>
           </div>
-          <a href="#/equip" class="hh-rankbadge">${UI.icon(r.cur.icon, 22)}</a>
+          <a href="#/equip" class="hh-rankbadge" style="background:${r.cur.color}">${UI.icon(r.cur.icon, 22)}</a>
         </div>
         <div class="hh-rank">
           <div class="hh-rank-row"><b>${esc(r.cur.title)}</b><span>${r.xp} XP</span></div>
-          ${bar(rankPct, "light")}
+          ${bar(rankPct, "light", r.cur.color)}
           <div class="hh-rank-hint">${r.next ? `${r.next.min - r.xp} XP per ser ${esc(r.next.title)}` : "Rang màxim assolit"}</div>
         </div>
       </div>
@@ -172,7 +172,7 @@ const App = (() => {
     const here = Store.currentCityId() === id;
 
     return `
-      ${topbar(c.name, "#/map")}
+      ${topbar(c.name, lastList)}
       <div class="city-hero" style="--c:${c.color}">
         ${here ? `<div class="ch-here">${UI.icon("compass",14)} ARA SOU AQUÍ</div>` : ""}
         <div class="ch-flag">${c.flag}</div>
@@ -201,9 +201,13 @@ const App = (() => {
         </div>
 
         <div class="section-lbl">Sabies què?</div>
-        <div class="curio">
-          ${(c.curiosities || []).map(f => `<div class="curio-item">${UI.icon("sparkle", 18)}<span>${esc(f)}</span></div>`).join("")}
+        <div class="curio-slider" onscroll="App.curioScroll(this)">
+          ${(c.curiosities || []).map((f) => `<div class="curio-card">
+            <div class="curio-ic">${UI.icon("sparkle", 24)}</div>
+            <p>${esc(f)}</p>
+          </div>`).join("")}
         </div>
+        <div class="curio-dots">${(c.curiosities || []).map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>
 
         <div class="section-lbl">Missions</div>
         <div class="phase-tabs">
@@ -400,7 +404,7 @@ const App = (() => {
       <div class="pad">
         <div class="pp-cover">
           <div class="pp-cover-ic">${UI.icon("globe", 30)}</div>
-          <div><b>The Explorers Guild</b><span>${st.relics}/${st.totalCities} tresors · ${st.countries} països</span></div>
+          <div><b>The Explorer Society</b><span>${st.relics}/${st.totalCities} tresors · ${st.countries} països</span></div>
         </div>
         <div class="pp-pages">
           ${GUILD.cities.map(c => {
@@ -421,11 +425,11 @@ const App = (() => {
     return `
       ${topbar("La nostra expedició", "#/")}
       <div class="pad">
-        <div class="equip-hero">
-          <div class="eq-rank-ic">${UI.icon(r.cur.icon, 34)}</div>
+        <div class="equip-hero" style="--rc:${r.cur.color}">
+          <div class="eq-rank-ic" style="background:${r.cur.color}">${UI.icon(r.cur.icon, 34)}</div>
           <div class="eq-rank-title">${esc(r.cur.title)}</div>
           <div class="eq-rank-xp">${r.xp} XP${r.next ? ` · ${r.next.min - r.xp} per ${esc(r.next.title)}` : ""}</div>
-          ${bar(r.next ? (r.xp - r.cur.min) / (r.next.min - r.cur.min) : 1)}
+          ${bar(r.next ? (r.xp - r.cur.min) / (r.next.min - r.cur.min) : 1, "", r.cur.color)}
         </div>
         <div class="team-row">${GUILD.meta.team.map(n => `<span class="team-chip">${esc(n)}</span>`).join("")}</div>
 
@@ -434,7 +438,7 @@ const App = (() => {
           ${GUILD.ranks.map(rk => {
             const reached = r.xp >= rk.min;
             const current = rk.title === r.cur.title;
-            return `<div class="lv ${reached ? "reached" : ""} ${current ? "current" : ""}">
+            return `<div class="lv ${reached ? "reached" : ""} ${current ? "current" : ""}" style="--lc:${rk.color}">
               <div class="lv-ic">${reached ? UI.icon(rk.icon, 20) : UI.icon("lock", 16)}</div>
               <div class="lv-body"><b>${esc(rk.title)}</b><span>${rk.min} XP</span></div>
               ${current ? '<span class="lv-tag">Ara</span>' : reached ? `<span class="lv-check">${UI.icon("check", 16)}</span>` : ""}
@@ -449,7 +453,7 @@ const App = (() => {
             `<div class="pstat"><div class="pstat-ic">${UI.icon(ic,22)}</div><b>${n}</b><span>${l}</span></div>`).join("")}
         </div>
 
-        <div class="section-lbl">Insígnies de la Guild</div>
+        <div class="section-lbl">Insígnies de la Society</div>
         <div class="badge-grid">
           ${GUILD.badges.map(b => {
             const p = Store.badgeProgress(b);
@@ -463,6 +467,7 @@ const App = (() => {
           }).join("")}
         </div>
 
+        <button class="sound-toggle" onclick="App.showOnboarding()">${UI.icon("compass",18)} Reveure la introducció</button>
         <button class="sound-toggle" onclick="App.toggleSound()">${UI.icon(UI.isMuted()?"mute":"sound",18)} So ${UI.isMuted()?"desactivat":"activat"}</button>
         <button class="reset-link" onclick="App.resetAll()">Reiniciar el progrés de l'equip</button>
       </div>`;
@@ -477,7 +482,7 @@ const App = (() => {
     if (res.relic) extra += `<div class="cel-relic" style="--c:${Store.cityById(res.cityId).color}"><div class="cel-relic-ic">${UI.icon(res.relic.relic.icon, 30)}</div><div><div class="cel-kick">TRESOR CONSEGUIT</div><b>${esc(res.relic.relic.name)}</b></div></div>`;
     res.newBadges.forEach(b => extra += `<div class="cel-badge" style="--c:${b.color}"><div class="cel-badge-ic">${UI.icon(b.icon, 28)}</div><div><div class="cel-kick">NOVA INSÍGNIA</div><b>${esc(b.name)}</b></div></div>`);
     UI.modal(`<div class="cel">
-      ${(res.relic || res.newBadges.length) ? `<div class="cel-burst">${UI.mascot(104, "wink")}</div>` : `<div class="cel-tick">${UI.icon("check", 44)}</div>`}
+      <div class="cel-tick">${UI.icon("check", 44)}</div>
       <div class="cel-title">Missió completada</div>
       <div class="cel-xp">+${res.xp} XP</div>
       ${extra}
@@ -487,9 +492,19 @@ const App = (() => {
 
   /* ===================== ACCIONS ===================== */
   const A = {
-    nextOnboard() { if (obStep < GUILD_INTRO.length - 1) { obStep++; UI.sound.tap(); render(); } else { Store.setOnboarded(); location.hash = "#/"; render(); } },
-    skipOnboard() { Store.setOnboarded(); location.hash = "#/"; render(); },
+    nextOnboard() { if (obStep < GUILD_INTRO.length - 1) { obStep++; UI.sound.tap(); render(); } else { Store.setOnboarded(); forceOnboard = false; location.hash = "#/"; render(); } },
+    skipOnboard() { Store.setOnboarded(); forceOnboard = false; location.hash = "#/"; render(); },
+    showOnboarding() { forceOnboard = true; obStep = 0; UI.sound.tap(); window.scrollTo(0, 0); render(); },
     setPhase(p) { cityPhase = p; UI.sound.tap(); rerender(); },
+    curioScroll(el) {
+      const dots = el.nextElementSibling;
+      if (!dots || !dots.classList.contains("curio-dots")) return;
+      const card = el.querySelector(".curio-card");
+      if (!card) return;
+      const step = card.offsetWidth + 12;
+      const idx = Math.max(0, Math.round(el.scrollLeft / step));
+      dots.querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === idx));
+    },
     say(text, lang) { UI.sound.tap(); UI.speak(text, lang); },
     finish(id) { const res = Store.complete(id); if (res) celebrate(res); rerender(); },
     undo(id) { Store.uncomplete(id); UI.sound.tap(); rerender(); },
@@ -525,13 +540,15 @@ const App = (() => {
   function tabbar(active) { return `<nav class="tabbar2">${TABS.map(t => `<a href="${t.h}" class="tb2 ${active === t.h ? "on" : ""}">${UI.icon(t.ic, 24)}<span>${t.l}</span></a>`).join("")}</nav>`; }
 
   /* ===================== ROUTER ===================== */
+  let lastList = "#/ruta"; // darrera pàgina de llista visitada (per al botó enrere de ciutat)
   function parse() { const p = (location.hash || "#/").replace(/^#\//, "").split("/").filter(Boolean); return { seg: p[0] || "", arg: p[1] || "" }; }
 
   function render() {
     const view = $("view"), nav = $("nav");
-    if (!Store.onboarded()) { view.innerHTML = viewOnboard(); nav.innerHTML = ""; document.body.className = "screen-plain"; return; }
+    if (!Store.onboarded() || forceOnboard) { view.innerHTML = viewOnboard(); nav.innerHTML = ""; document.body.className = "screen-plain"; return; }
     document.body.className = "";
     const { seg, arg } = parse(); let html, tab = "#/";
+    if (["", "ruta", "passport", "collec", "equip"].includes(seg)) lastList = location.hash || "#/";
     switch (seg) {
       case "": html = viewHome(); tab = "#/"; break;
       case "ruta": html = viewRuta(); tab = "#/ruta"; break;

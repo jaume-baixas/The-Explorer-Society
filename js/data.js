@@ -1,5 +1,5 @@
 /* =========================================================================
-   THE EXPLORERS GUILD — Dades de l'aventura (repte familiar)
+   THE EXPLORER SOCIETY — Dades de l'aventura (repte familiar)
    Malàisia · Doha · Singapur (Estiu 2026)
    ========================================================================= */
 
@@ -14,15 +14,15 @@ const GUILD = {
 
   /* Progressió de l'equip cap a Master Explorer (per XP) */
   ranks: [
-    { min: 0,    title: "Explorador Novell", icon: "seedling" },
-    { min: 150,  title: "Rastrejador",       icon: "footprints" },
-    { min: 380,  title: "Aventurer",         icon: "compass" },
-    { min: 680,  title: "Explorador d'Elit", icon: "map" },
-    { min: 1050, title: "Caçador de Tresors", icon: "gem" },
-    { min: 1500, title: "Master Explorer",   icon: "crown" },
+    { min: 0,    title: "Explorador Novell",  icon: "seedling",   color: "#7bbf5a" },
+    { min: 150,  title: "Rastrejador",        icon: "footprints", color: "#3aa6a0" },
+    { min: 380,  title: "Aventurer",          icon: "compass",    color: "#f0a63a" },
+    { min: 680,  title: "Explorador d'Elit",  icon: "map",        color: "#4a7dff" },
+    { min: 1050, title: "Caçador de Tresors", icon: "gem",        color: "#a06bff" },
+    { min: 1500, title: "Master Explorer",    icon: "crown",      color: "#e8b93a" },
   ],
 
-  /* 9 especialitats de la Guild */
+  /* 9 especialitats de la Society */
   badges: [
     { id: "explorer",   name: "Explorer",        icon: "compass",  color: "#5f7d2a", need: 3, unit: "ciutats",  desc: "Completa 3 destinacions." },
     { id: "historiador",name: "Historiador",     icon: "scroll",   color: "#c98a3a", need: 5, unit: "missions", desc: "Descobreix història i cultura." },
@@ -47,6 +47,11 @@ const GUILD = {
         "El falcó és tan important que té hospital propi i pot viatjar en avió amb el seu «passaport».",
         "Doha era un poble de pescadors de perles fa només 70 anys; el petroli ho va canviar tot.",
         "L'art islàmic gairebé no dibuixa persones: per això fa servir geometria i cal·ligrafia.",
+        "El gas natural fa de Qatar un dels països més rics del món.",
+        "Gairebé 9 de cada 10 persones que viuen a Qatar han nascut en un altre país.",
+        "Al Souq Waqif es venen falcons de veritat, que poden costar més que un cotxe!",
+        "Pel Mundial de futbol del 2022 van fer estadis amb aire condicionat per la calor.",
+        "El camell pot tancar els narius per no empassar sorra i aguantar dies sense beure.",
       ],
       agenda: [
         { day: 1, date: "Dl 17 ago", plan: [
@@ -99,6 +104,10 @@ const GUILD = {
         "El pont que uneix les Torres Petronas no està fix: llisca per no trencar-se amb el vent.",
         "Plou gairebé cada tarda: és clima equatorial. Per això molts centres tenen atraccions cobertes.",
         "A Batu Caves viuen macacos que roben menjar i objectes brillants. Vigila la motxilla!",
+        "«Kuala Lumpur» vol dir «confluència fangosa»: la ciutat va néixer on es troben dos rius.",
+        "A Malàisia es condueix per l'esquerra, herència de l'època colonial britànica.",
+        "Netejar tots els vidres de les Torres Petronas costa setmanes de feina d'escaladors.",
+        "El durian, la «fruita rei», està prohibit en molts hotels i al transport per la seva pudor.",
       ],
       agenda: [
         { day: 3, date: "Dc 19 ago", plan: [
@@ -163,6 +172,10 @@ const GUILD = {
         "El càlao rinoceront té un «casc» taronja buit sobre el bec que fa de caixa de ressonància.",
         "Aquí creix la Rafflesia, la flor més gran del món (fins a 1 m). Fa pudor de carn podrida per atreure mosques.",
         "Al capvespre els animals baixen a beure al riu: és el millor moment per veure'ls des de la barca.",
+        "Borneo és la 3a illa més gran del món i la comparteixen 3 països: Malàisia, Indonèsia i Brunei.",
+        "Els orangutans es fan un niu nou de branques i fulles gairebé cada nit per dormir.",
+        "A la selva es descobreixen espècies noves cada any: moltes granotes i insectes encara no tenen nom.",
+        "La selva és tan espessa que sota els arbres fa gairebé fosc fins i tot al migdia.",
       ],
       agenda: [
         { day: 4, date: "Dj 20 ago", plan: [
@@ -211,6 +224,11 @@ const GUILD = {
         "La planta del te fabrica cafeïna per defensar-se dels insectes: és un insecticida natural.",
         "El Mossy Forest és un «bosc de núvols»: la humitat constant fa créixer molsa per tot arreu.",
         "Aquestes muntanyes actuen com una esponja gegant que dona aigua als rius de Malàisia.",
+        "Els britànics van fer aquí un poble de muntanya per fugir de la calor tropical.",
+        "Per fer te calen moltíssimes fulles, i encara avui es cullen a mà una a una.",
+        "És l'hort de Malàisia: hi cultiven maduixes, enciams i verdures per a mig país.",
+        "Al Mossy Forest hi creixen plantes carnívores en forma de gerra que atrapen insectes.",
+        "Fa tanta fresca que de nit pots necessitar jaqueta... enmig del tròpic!",
       ],
       agenda: [
         { day: 8, date: "Dl 24 ago", plan: [
@@ -249,6 +267,11 @@ const GUILD = {
         "Està envoltada de muntanyes de pedra calcària plenes de coves naturals on hi ha temples.",
         "El «cafè blanc» d'Ipoh no és blanc de color: es diu així per com es torra el gra amb margarina.",
         "Al Tasik Cermin (Llac Mirall) s'hi entra en barca creuant un túnel fosc excavat a la roca.",
+        "Ipoh és famosa pels pomelos, una fruita cítrica gegant com una taronja XXL.",
+        "Les muntanyes de pedra calcària d'Ipoh es van formar sota el mar fa milions d'anys.",
+        "L'aigua de pluja va anar dissolent la roca durant mil·lennis i va excavar les coves.",
+        "Quan es va acabar l'estany, la ciutat vella va quedar com «congelada» en el temps.",
+        "El «kaya» que sucaràs amb la torrada és una melmelada d'ou, coco i sucre.",
       ],
       agenda: [
         { day: 9, date: "Dt 25 ago", plan: [
@@ -289,6 +312,10 @@ const GUILD = {
         "Els «kongsi» eren associacions de famílies xineses amb el mateix cognom que s'ajudaven entre elles.",
         "La cultura Peranakan barreja xinès i malai: també se'ls diu «Baba-Nyonya».",
         "El funicular de Penang Hill és dels més inclinats i llargs d'Àsia.",
+        "Penang deu el nom a l'arbre «pinang», una palmera de nou d'areca.",
+        "Els «clan jetties» són pobles de cases de fusta construïdes sobre l'aigua, damunt de pilars.",
+        "Molts murals estan pensats perquè t'hi facis una foto com si fossis «dins» del dibuix.",
+        "Penang va ser el primer assentament britànic del sud-est asiàtic, l'any 1786.",
       ],
       agenda: [
         { day: 10, date: "Dc 26 ago", plan: [
@@ -340,6 +367,10 @@ const GUILD = {
         "Els taurons de punta negra són petits i inofensius per a les persones.",
         "Les tortugues marines poden viure més de 80 anys i tornen a néixer a la platja on van néixer.",
         "«Perhentian» vol dir «parada»: eren un punt de descans per als comerciants de vaixell.",
+        "A les Perhentian no hi ha cotxes ni carreteres: només camins de selva i barques.",
+        "De nit el mar pot brillar amb llumetes blaves: és plàncton bioluminescent.",
+        "Les tortugues verdes hi ponen ous a la sorra; les cries surten de nit cap al mar.",
+        "«Besar» vol dir gran i «Kecil» petit: són les dues illes Perhentian.",
       ],
       agenda: [
         { day: 12, date: "Dv 28 ago", plan: [
@@ -389,6 +420,10 @@ const GUILD = {
         "El Marina Bay Sands té una piscina infinita a 191 m d'altura, al terrat de tres torres.",
         "El Merlion és mig lleó (per «Singapura», ciutat del lleó) i mig peix (pel passat pescador).",
         "L'aeroport Changi té la cascada interior més alta del món (40 m) i s'ha triat «millor del món» més de 12 cops.",
+        "Singapur és una illa gran envoltada de més de 60 illes petites.",
+        "Té un dels ports més atrafegats del món: hi passen vaixells de tot el planeta.",
+        "Els superarbres recullen aigua de pluja i alguns porten plaques solars per fer llum de nit.",
+        "Està tan a prop de l'equador que fa calor tot l'any i el dia dura sempre unes 12 hores.",
       ],
       agenda: [
         { day: 14, date: "Dg 30 ago (nit)", plan: [
@@ -483,13 +518,10 @@ const GUILD = {
     { id: "tren", name: "Tren", emoji: "🚆", where: "Malàisia", fact: "El KLIA Ekspres connecta l'aeroport amb Kuala Lumpur a 160 km/h." },
     { id: "ferri", name: "Ferri", emoji: "⛴️", where: "Penang i Perhentian", fact: "Per arribar a les illes cal creuar el mar amb ferri." },
     { id: "grab", name: "Grab", emoji: "🚗", where: "Malàisia", fact: "L'app de cotxes del sud-est asiàtic: un taxi que demanes amb el mòbil." },
-    { id: "funicular", name: "Funicular", emoji: "🚡", where: "Penang", fact: "El de Penang Hill és dels més inclinats i llargs d'Àsia." },
     { id: "barca", name: "Barca de riu", emoji: "🛥️", where: "Borneo", fact: "Al riu Kinabatangan és la millor manera de veure la fauna." },
     { id: "bus", name: "Autobús", emoji: "🚌", where: "Malàisia", fact: "Els busos de línia tenen seients grans i reclinables per als trajectes llargs." },
     { id: "trishaw", name: "Trishaw", emoji: "🛺", where: "Georgetown", fact: "Un tricicle amb seient per passejar pel casc antic de Penang." },
     { id: "monorail", name: "Monoràil", emoji: "🚝", where: "Kuala Lumpur", fact: "Circula elevat entre els gratacels de la ciutat." },
-    { id: "gondola", name: "Góndola", emoji: "🛶", where: "Doha", fact: "Al Villaggio hi ha canals amb góndoles… dins d'un centre comercial!" },
-    { id: "metro", name: "Metro", emoji: "🚇", where: "Doha i KL", fact: "Doha té un metro modern i supersilenciós." },
   ],
 
   /* PARAULES per aprendre (es poden escoltar) */
@@ -522,9 +554,9 @@ const WEATHER = {
   singapore:  { emoji: "🌦️", temp: "31°", cond: "Humit, pluges curtes" },
 };
 
-/* Intro de la Guild (sense perfils) */
+/* Intro de la Society (sense perfils) */
 const GUILD_INTRO = [
-  { icon: "compass", title: "Benvinguts a la Guild", text: "Sou un equip d'exploradors de The Explorers Guild. L'objectiu: arribar junts a Master Explorer." },
+  { icon: "compass", title: "Benvinguts a la Society", text: "Sou un equip d'exploradors de The Explorer Society. L'objectiu: arribar junts a Master Explorer." },
   { icon: "footprints", title: "Cada destí, un nivell", text: "Completeu missions abans, durant i després de cada visita per pujar de nivell." },
   { icon: "gem",     title: "Caceu els tresors", text: "Cada país amaga un tresor cultural. Descobriu-los tots i ompliu el passaport de segells!" },
 ];
