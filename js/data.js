@@ -475,7 +475,6 @@ const GUILD = {
     { id: "begudes",     name: "Begudes",     icon: "cup" },
     { id: "fruites",     name: "Fruites",     icon: "fruit" },
     { id: "ingredients", name: "Ingredients", icon: "spice" },
-    { id: "mercats",     name: "Mercats",     icon: "market" },
   ],
   foods: [
     { id: "nasi", cat: "plats", name: "Nasi Lemak", emoji: "🍚", city: "Malàisia", curiosity: "El plat nacional: arròs amb llet de coco, sambal picant, cacauets i ou." },
@@ -492,8 +491,6 @@ const GUILD = {
     { id: "rambutan", cat: "fruites", name: "Rambutan", emoji: "🔴", city: "Malàisia", curiosity: "Fruita peluda per fora i dolça per dins. «Rambut» vol dir pèl." },
     { id: "sambal", cat: "ingredients", name: "Sambal", emoji: "🌶️", city: "Malàisia", curiosity: "Salsa picant de xili que acompanya gairebé tots els plats. Compte!" },
     { id: "coco", cat: "ingredients", name: "Llet de coco", emoji: "🥥", city: "Malàisia", curiosity: "La base cremosa de molts plats i postres del sud-est asiàtic." },
-    { id: "jalanalor", cat: "mercats", name: "Jalan Alor", emoji: "🏮", city: "Kuala Lumpur", curiosity: "El mercat nocturn de menjar de carrer més famós de KL." },
-    { id: "central", cat: "mercats", name: "Central Market", emoji: "🛍️", city: "Kuala Lumpur", curiosity: "Mercat d'artesania i batik (roba pintada a mà amb cera)." },
   ],
 
   /* COL·LECCIÓ D'ANIMALS */
