@@ -403,7 +403,7 @@ const App = (() => {
       ${topbar("Passaport de l'equip", "#/")}
       <div class="pad">
         <div class="pp-cover">
-          <div class="pp-cover-ic">${UI.icon("globe", 30)}</div>
+          <div class="pp-cover-ic">${UI.icon("stamp", 30)}</div>
           <div><b>The Explorer Society</b><span>${st.relics}/${st.totalCities} tresors · ${st.countries} països</span></div>
         </div>
         <div class="pp-pages">
@@ -532,8 +532,8 @@ const App = (() => {
   /* ===================== TABBAR ===================== */
   const TABS = [
     { h: "#/", ic: "compass", l: "Inici" },
-    { h: "#/ruta", ic: "footprints", l: "Ruta" },
-    { h: "#/passport", ic: "gem", l: "Passaport" },
+    { h: "#/ruta", ic: "route", l: "Ruta" },
+    { h: "#/passport", ic: "stamp", l: "Passaport" },
     { h: "#/collec", ic: "bowl", l: "Col·lecc." },
     { h: "#/equip", ic: "trophy", l: "Equip" },
   ];

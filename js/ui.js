@@ -44,6 +44,8 @@ const UI = (() => {
     sparkle:   '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
     transport: '<rect x="4" y="5" width="16" height="11" rx="2.5"/><path d="M4 11h16"/><path d="M8 5V3.5h8V5"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/>',
     list:      '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
+    route:     '<circle cx="6" cy="18" r="2.2"/><path d="M6 15.7C6 11 18 13 18 10.4" stroke-dasharray="0.6 2.6"/><path d="M18 3.4c2 0 3.6 1.6 3.6 3.6 0 2.4-3.6 5-3.6 5s-3.6-2.6-3.6-5c0-2 1.6-3.6 3.6-3.6z"/><circle cx="18" cy="7" r="1.15" fill="currentColor" stroke="none"/>',
+    stamp:     '<circle cx="12" cy="12" r="9"/><path d="M12 7L13.18 10.38 16.76 10.45 13.9 12.62 14.94 16.05 12 14 9.06 16.05 10.1 12.62 7.24 10.45 10.82 10.38Z"/>',
   };
 
   function icon(name, size = 24, extra = "") {

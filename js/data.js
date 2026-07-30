@@ -557,6 +557,6 @@ const WEATHER = {
 /* Intro de la Society (sense perfils) */
 const GUILD_INTRO = [
   { icon: "compass", title: "Benvinguts a la Society", text: "Sou un equip d'exploradors de The Explorer Society. L'objectiu: arribar junts a Master Explorer." },
-  { icon: "footprints", title: "Cada destí, un nivell", text: "Completeu missions abans, durant i després de cada visita per pujar de nivell." },
-  { icon: "gem",     title: "Caceu els tresors", text: "Cada país amaga un tresor cultural. Descobriu-los tots i ompliu el passaport de segells!" },
+  { icon: "route", title: "Cada destí, un nivell", text: "Completeu missions abans, durant i després de cada visita per pujar de nivell." },
+  { icon: "stamp",   title: "Caceu els tresors", text: "Cada país amaga un tresor cultural. Descobriu-los tots i ompliu el passaport de segells!" },
 ];

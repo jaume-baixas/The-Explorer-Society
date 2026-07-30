@@ -1,5 +1,5 @@
 /* Service Worker — The Explorers Guild (offline) */
-const CACHE = "guild-v2-15";
+const CACHE = "guild-v2-17";
 const ASSETS = [
   "./", "./index.html",
   "./css/app.css", "./css/fonts.css",
