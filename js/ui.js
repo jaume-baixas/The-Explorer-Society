@@ -1,0 +1,206 @@
+/* =========================================================================
+   UI — Il·lustracions vectorials (SVG inline), mascota, icones i efectes.
+   Tot autocontingut: cap recurs extern, funciona offline.
+   ========================================================================= */
+
+const UI = (() => {
+
+  /* ---------- Icones flat (line icons, stroke=currentColor) ------------- */
+  const P = {
+    compass:   '<circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z" fill="currentColor" stroke="none"/>',
+    footprints:'<path d="M7 5c1.5 0 2 1.5 2 3s-.5 3-2 3-2-1.5-2-3 .5-3 2-3z"/><path d="M7 14c1 0 1.5.8 1.5 1.8S8 18 7 18"/><path d="M17 8c1.5 0 2 1.5 2 3s-.5 3-2 3-2-1.5-2-3 .5-3 2-3z"/><path d="M17 17c1 0 1.5.8 1.5 1.8S18 21 17 21"/>',
+    map:       '<path d="M9 4L3 7v14l6-3 6 3 6-3V4l-6 3z"/><path d="M9 4v14M15 7v14"/>',
+    gem:       '<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3L6 9l6 12 6-12-3-6"/>',
+    crown:     '<path d="M3 8l4 4 5-7 5 7 4-4v9a1 1 0 01-1 1H4a1 1 0 01-1-1z"/>',
+    seedling:  '<path d="M12 21v-8"/><path d="M12 13C12 9 9 7 4 7c0 5 3 6 8 6z"/><path d="M12 11c0-3 3-5 8-5 0 4-3 5-8 5z"/>',
+    scroll:    '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
+    camera:    '<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.3"/><path d="M8 7l1.5-3h5L16 7"/>',
+    leaf:      '<path d="M4 20C4 10 12 4 20 4c0 8-6 16-16 16z"/><path d="M4 20c3.5-5.5 7.5-8 12-9"/>',
+    chat:      '<path d="M4 5h16a2 2 0 012 2v7a2 2 0 01-2 2H9l-4 4v-4a2 2 0 01-2-2V7a2 2 0 012-2z"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="13" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="17" cy="10.5" r="1" fill="currentColor" stroke="none"/>',
+    bowl:      '<path d="M3 11h18a9 9 0 01-18 0z"/><path d="M9 4.5c0 1.2 1 1.2 1 2.4M13 3.5c0 1.2 1 1.2 1 2.4"/>',
+    mountain:  '<path d="M3 20l6-12 3.5 6.5L15 9l6 11z"/><path d="M7.5 12.5l1.5 1 1.5-1.5"/>',
+    globe:     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    pearl:     '<circle cx="12" cy="13" r="6"/><path d="M8 6c1.5-2 6.5-2 8 0" /><circle cx="10" cy="11" r="1.4" fill="currentColor" stroke="none"/>',
+    star:      '<path d="M12 3.5l2.6 5.6 6 .7-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.8l6-.7z"/>',
+    brush:     '<path d="M14.5 5.5l4 4"/><path d="M15 6l3-3 3 3-3 3z"/><path d="M14.5 9.5L7 17l-3 3 1-4 6.5-7.5"/><path d="M4 20c2 .2 3.2-1 3-3"/>',
+    coral:     '<path d="M12 21v-5"/><path d="M12 16c-1.2-1.8-3.2-1.8-3.2-4.5"/><path d="M12 16c1.2-1.8 3.4-1.8 3.4-5"/><path d="M8.8 11.5C7 11.5 6.8 9.8 7 8"/><path d="M15.4 11C17.2 11 17.4 9 17.6 7"/>',
+    tree:      '<path d="M12 21V8"/><path d="M12 8c0-3.5 2-6 2-6M12 8c0-3.5-2-6-2-6"/><path d="M12 13c3.5 0 5.5-2.5 6.5-5M12 13c-3.5 0-5.5-2.5-6.5-5"/>',
+    candy:     '<circle cx="12" cy="12" r="4"/><path d="M8.5 12L4 8.5v7zM15.5 12L20 8.5v7z"/>',
+    cup:       '<path d="M6 8h12l-1.2 11.2a1 1 0 01-1 .8H8.2a1 1 0 01-1-.8z"/><path d="M9 8V5.5h6V8M13.5 3l-1.5 5"/>',
+    fruit:     '<path d="M12 8c-4 0-6 3-6 6.5S9 21 12 21s6-3 6-6.5S16 8 12 8z"/><path d="M12 8V4M12 5c1.5-1.5 3.5-1.5 5-1"/>',
+    spice:     '<path d="M6 7c5-.5 11 3 11 9 0 2.5-3 4.5-6 3C5 16 4.5 10 6 7z"/><path d="M6 7c-.3-2 1.5-3.5 3.5-2.5"/>',
+    market:    '<path d="M4 9l2-4h12l2 4"/><path d="M3 9h18v2a2 2 0 01-2 2 2.2 2.2 0 01-3 0 2.2 2.2 0 01-3 0 2.2 2.2 0 01-3 0 2.2 2.2 0 01-3 0 2 2 0 01-2-2z"/><path d="M5 13.5V20h14v-6.5M10 20v-4h4v4"/>',
+    lock:      '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>',
+    check:     '<path d="M5 13l4 4L19 7"/>',
+    play:      '<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',
+    arrow:     '<path d="M9 6l6 6-6 6"/>',
+    flame:     '<path d="M12 3c4 4 5 7 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1.5 0 1-3-1-9z"/>',
+    trophy:    '<path d="M7 4h10v4a5 5 0 01-10 0z"/><path d="M7 5H4v2a3 3 0 003 3M17 5h3v2a3 3 0 01-3 3M10 13h4v3h-4zM8 20h8M9 16h6"/>',
+    eye:       '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    sound:     '<path d="M5 9v6h4l5 4V5L9 9z"/><path d="M17 9a4 4 0 010 6"/>',
+    mute:      '<path d="M5 9v6h4l5 4V5L9 9z"/><path d="M22 9l-5 6M17 9l5 6"/>',
+    heart:     '<path d="M12 20S4 14.5 4 9a4 4 0 018-1 4 4 0 018 1c0 5.5-8 11-8 11z"/>',
+    plus:      '<path d="M12 5v14M5 12h14"/>',
+    sparkle:   '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
+    transport: '<rect x="4" y="5" width="16" height="11" rx="2.5"/><path d="M4 11h16"/><path d="M8 5V3.5h8V5"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/>',
+    list:      '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
+  };
+
+  function icon(name, size = 24, extra = "") {
+    const inner = P[name] || P.sparkle;
+    return `<svg class="ic ${extra}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"
+      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true">${inner}</svg>`;
+  }
+
+  /* ---------- Mascota: Kiko, el càlao rinoceront ------------------------- */
+  function mascot(size = 140, mood = "happy") {
+    const eye = mood === "wink"
+      ? '<path d="M62 62c3-3 8-3 11 0" stroke="#1f2a44" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      : '<circle cx="67" cy="60" r="9" fill="#fff"/><circle cx="69" cy="61" r="5" fill="#1f2a44"/><circle cx="71" cy="59" r="1.8" fill="#fff"/>';
+    return `
+    <svg viewBox="0 0 160 160" width="${size}" height="${size}" aria-label="Kiko el càlao" class="mascot">
+      <ellipse cx="80" cy="146" rx="42" ry="8" fill="#000" opacity="0.08"/>
+      <!-- cos -->
+      <path d="M46 78c0-24 18-40 40-40s38 18 38 44c0 30-22 52-42 52-22 0-36-18-36-40 0-6 0-10 0-16z" fill="#2b3350"/>
+      <!-- panxa -->
+      <path d="M60 96c0-14 9-24 22-24 12 0 20 10 20 24s-9 30-22 30-20-16-20-30z" fill="#f4ede0"/>
+      <!-- ala -->
+      <path d="M52 84c-8 6-10 20-4 34 8-2 16-10 18-22z" fill="#222a44"/>
+      <!-- cua -->
+      <path d="M118 92c14 2 26 10 30 22-12 4-24 2-34-6z" fill="#222a44"/>
+      <path d="M120 100c8 1 15 5 19 12" stroke="#f4ede0" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- cap -->
+      <circle cx="78" cy="58" r="30" fill="#2b3350"/>
+      <!-- ull -->
+      ${eye}
+      <!-- bec -->
+      <path d="M96 56c22-4 40 2 44 8 4 6-2 12-16 14-14 2-28-2-32-10z" fill="#ffb545"/>
+      <path d="M96 62c18 2 34 2 42-2" stroke="#e08a1e" stroke-width="2.5" fill="none"/>
+      <!-- casc (banya taronja) -->
+      <path d="M100 44c18-6 34-4 40 2 3 3 2 8-2 9-6-6-24-9-38-4z" fill="#ff7a45"/>
+      <path d="M104 44c12-3 24-2 30 3" stroke="#e0562a" stroke-width="2" fill="none"/>
+      <!-- plomall -->
+      <path d="M70 30c-2-8 2-14 6-16 2 6 2 12-1 17zM80 28c0-8 4-13 9-14 1 6-1 12-5 16z" fill="#222a44"/>
+    </svg>`;
+  }
+
+  /* ---------- Avatars d'explorador (cara + accessori) -------------------- */
+  function avatar(type = "explorer", color = "#2ec4b6", size = 56) {
+    const acc = {
+      explorer: '<path d="M14 30h32M18 30c0-9 5-14 12-14s12 5 12 14" fill="#8a5a2b"/><path d="M22 18c0-3 3-5 8-5s8 2 8 5" fill="#a06a34"/>',
+      diver:    '<rect x="14" y="20" width="32" height="13" rx="6" fill="#5b8cff" opacity="0.85"/><path d="M30 33v6" stroke="#5b8cff" stroke-width="3"/>',
+      hat:      '<path d="M16 28h28M20 28c0-8 4-12 10-12s10 4 10 12" fill="#3a7d5a"/>',
+      camera:   '<rect x="18" y="16" width="24" height="9" rx="3" fill="#ff8a5b"/><circle cx="30" cy="20" r="3" fill="#fff"/>',
+    }[type] || "";
+    return `
+    <svg viewBox="0 0 60 60" width="${size}" height="${size}" class="avatar-svg" aria-hidden="true">
+      <circle cx="30" cy="30" r="29" fill="${color}"/>
+      <circle cx="30" cy="30" r="29" fill="#fff" opacity="0.12"/>
+      <circle cx="30" cy="38" r="18" fill="#f7e9d8"/>
+      <circle cx="24" cy="36" r="2.4" fill="#3a2f28"/><circle cx="36" cy="36" r="2.4" fill="#3a2f28"/>
+      <path d="M26 43c2 2 6 2 8 0" stroke="#3a2f28" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      ${acc}
+    </svg>`;
+  }
+
+  /* ---------- Anell de progrés (SVG) ------------------------------------- */
+  function ring(pct, size = 96, stroke = 9, color = "#2ec4b6", label = "") {
+    const r = (size - stroke) / 2, c = 2 * Math.PI * r;
+    const off = c * (1 - Math.max(0, Math.min(1, pct)));
+    return `
+    <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="ring">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#eceae2" stroke-width="${stroke}"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+        stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"
+        transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)"/>
+      ${label ? `<text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" class="ring-txt">${label}</text>` : ""}
+    </svg>`;
+  }
+
+  /* ---------- So (WebAudio, sense fitxers) ------------------------------- */
+  let actx = null, muted = localStorage.getItem("guild_mute") === "1";
+  function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return actx; }
+  function beep(freq, dur, when, type = "sine", vol = 0.12) {
+    const a = ac(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    o.connect(g); g.connect(a.destination);
+    const t = a.currentTime + when;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sound = {
+    tap()      { if (muted) return; beep(520, 0.08, 0, "sine", 0.06); },
+    complete() { if (muted) return; [523, 659, 784].forEach((f, i) => beep(f, 0.16, i * 0.08, "triangle", 0.12)); },
+    xp()       { if (muted) return; beep(880, 0.1, 0, "sine", 0.08); beep(1175, 0.12, 0.08, "sine", 0.08); },
+    badge()    { if (muted) return; [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.22, i * 0.1, "triangle", 0.14)); },
+    stamp()    { if (muted) return; beep(180, 0.14, 0, "square", 0.14); beep(120, 0.18, 0.04, "sine", 0.12); },
+    wrong()    { if (muted) return; beep(200, 0.18, 0, "sawtooth", 0.05); },
+  };
+  function toggleMute() { muted = !muted; localStorage.setItem("guild_mute", muted ? "1" : "0"); return muted; }
+  function isMuted() { return muted; }
+
+  /* ---------- Confeti ---------------------------------------------------- */
+  function confetti(strong = false) {
+    const c = document.createElement("div"); c.className = "confetti";
+    const colors = ["#2ec4b6", "#ff5d73", "#ffb545", "#5b8cff", "#a06bff", "#35c46b", "#ff8a5b"];
+    const n = strong ? 70 : 40;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.5) + "s";
+      p.style.animationDuration = (1.6 + Math.random() * 1.2) + "s";
+      if (i % 3 === 0) p.style.borderRadius = "50%";
+      c.appendChild(p);
+    }
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3200);
+  }
+
+  /* ---------- Toast ------------------------------------------------------ */
+  function toast(html) {
+    document.querySelector(".toast")?.remove();
+    const t = document.createElement("div"); t.className = "toast"; t.innerHTML = html;
+    document.body.appendChild(t);
+    requestAnimationFrame(() => t.classList.add("show"));
+    setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, 2400);
+  }
+
+  /* ---------- Modal de celebració --------------------------------------- */
+  function modal(html, onClose) {
+    document.querySelector(".modal-wrap")?.remove();
+    const w = document.createElement("div"); w.className = "modal-wrap";
+    w.innerHTML = `<div class="modal-bg"></div><div class="modal">${html}</div>`;
+    document.body.appendChild(w);
+    requestAnimationFrame(() => w.classList.add("show"));
+    const close = () => { w.classList.remove("show"); setTimeout(() => w.remove(), 300); if (onClose) onClose(); };
+    w.querySelector(".modal-bg").onclick = close;
+    w.querySelectorAll("[data-close]").forEach(b => b.onclick = close);
+    return close;
+  }
+
+  /* ---------- Veu: sentir com sona la llengua (offline, veus del sistema) */
+  function speak(text, lang) {
+    if (!("speechSynthesis" in window)) return false;
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      if (lang) u.lang = lang;
+      u.rate = 0.82; u.pitch = 1;
+      const voices = speechSynthesis.getVoices();
+      const v = voices.find(v => lang && v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0,2)));
+      if (v) u.voice = v;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  // precarrega les veus (alguns navegadors les carreguen async)
+  if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {} }
+
+  /* ---------- Mapa il·lustrat de la ruta (SVG land + pins HTML) --------- */
+  return { icon, mascot, avatar, ring, sound, confetti, toast, modal, toggleMute, isMuted, speak };
+})();
