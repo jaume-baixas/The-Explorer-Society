@@ -15,6 +15,7 @@ const Store = (() => {
     transports: {},    // id -> true
     words: {},         // id -> true
     checks: {},        // missionId -> { itemIndex: true }
+    cards: {},         // dayKey -> { moment, photo }  (cartes de records)
     seenBadges: [],
     seenRelics: [],
   });
@@ -46,6 +47,7 @@ const Store = (() => {
     Object.keys(s.animals).forEach(id => { if (s.animals[id]) x += 12; });
     Object.keys(s.transports).forEach(id => { if (s.transports[id]) x += 8; });
     Object.keys(s.words).forEach(id => { if (s.words[id]) x += 6; });
+    Object.values(s.cards).forEach(cd => { if (cd && cd.moment) x += 10; });
     return x;
   }
   function rank() {
@@ -120,6 +122,16 @@ const Store = (() => {
     return null;
   }
 
+  // Cartes de records: una per dia d'agenda (moment guardat + foto opcional)
+  function dayCount() { return GUILD.cities.reduce((n, c) => n + ((c.agenda || []).length), 0); }
+  function card(key) { return s.cards[key] || null; }
+  function saveCard(key, moment, photo) {
+    s.cards[key] = { moment: moment || "", photo: photo || null };
+    save();
+  }
+  function deleteCard(key) { delete s.cards[key]; save(); }
+  function cardCount() { return Object.values(s.cards).filter(c => c && c.moment).length; }
+
   // Dia global del viatge (1..16) o null si estem fora de dates
   function currentDayNum() {
     const now = new Date(); const t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -168,6 +180,7 @@ const Store = (() => {
       photos: done.filter(m => m.type === "foto").length,
       badges: earnedBadgeIds().length, totalBadges: GUILD.badges.length,
       relics: s.seenRelics.length, xp: xp(),
+      cards: cardCount(), totalCards: dayCount(),
     };
   }
 
@@ -181,6 +194,7 @@ const Store = (() => {
     food, tasteFood, setFood, animalSeen, toggleAnimal,
     transportSeen, toggleTransport, wordLearned, toggleWord,
     itemChecked, checklistCount, toggleCheck,
+    dayCount, card, saveCard, deleteCard, cardCount,
     currentDayNum, today, stats, resetAll,
   };
 })();

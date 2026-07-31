@@ -30,6 +30,32 @@ const App = (() => {
   function daysUntil() { const start = new Date(GUILD.meta.startDate + "T00:00:00"); const n = new Date(); const t = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((start - t) / 86400000); }
   function bar(pct, cls = "", color) { const c = color ? `;background:${color}` : ""; return `<div class="bar ${cls}"><span style="width:${Math.round(pct * 100)}%${c}"></span></div>`; }
 
+  // llista ordenada de dies del viatge (per a les cartes de records)
+  function dayEntries() {
+    const out = [];
+    GUILD.cities.forEach(c => (c.agenda || []).forEach(d => {
+      out.push({ key: c.id + "_d" + d.day, cityId: c.id, city: c.name, color: c.color, day: d.day, date: d.date, plan: d.plan });
+    }));
+    out.sort((a, b) => a.day - b.day || (Store.cityById(a.cityId).order - Store.cityById(b.cityId).order));
+    return out;
+  }
+  // llegeix una foto i la redueix (per estalviar espai offline)
+  function readPhoto(file, cb) {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 720; let w = img.width, h = img.height;
+        const sc = Math.min(1, max / Math.max(w, h)); w = Math.round(w * sc); h = Math.round(h * sc);
+        const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        try { cb(cv.toDataURL("image/jpeg", 0.62)); } catch (e) { cb(r.result); }
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+
   /* ===================== ONBOARDING ===================== */
   let obStep = 0, forceOnboard = false;
   function viewOnboard() {
@@ -103,6 +129,17 @@ const App = (() => {
 
       <div class="pad">
         ${dayCard}
+        ${t ? (() => { const k = t.city.id + "_d" + t.day; const done = Store.card(k) && Store.card(k).moment;
+          return `<button class="today-moment ${done ? "done" : ""}" onclick="App.openMoment('${k}')">${UI.icon("heart", 18)} ${done ? "Moment d'avui guardat" : "Guardar el moment d'avui"}</button>`; })() : ""}
+
+        <a class="map-teaser" href="#/records">
+          <div class="mt-txt">
+            <div class="section-lbl nomargin">Els records</div>
+            <b>${st.cards}/${st.totalCards} cartes guardades</b>
+            <span>Guarda un moment de cada dia →</span>
+          </div>
+          <div class="mt-ring">${UI.ring(st.cards / st.totalCards, 70, 8, "#e8607d", st.cards + "/" + st.totalCards)}</div>
+        </a>
 
         <a class="map-teaser" href="#/ruta">
           <div class="mt-txt">
@@ -216,10 +253,24 @@ const App = (() => {
           </button>`).join("")}
         </div>
         <div class="phase-note">${esc(PHASE[cityPhase])}</div>
-        <div class="mlist">
-          ${list.length ? list.map(m => missionRow(m)).join("") : `<div class="empty">Cap missió en aquesta fase.</div>`}
-        </div>
+        ${cityPhase === "during"
+          ? renderDuring(c)
+          : `<div class="mlist">${list.length ? list.map(m => missionRow(m)).join("") : `<div class="empty">Cap missió en aquesta fase.</div>`}</div>`}
       </div>`;
+  }
+
+  function renderDuring(c) {
+    const during = c.missions.filter(m => m.phase === "during");
+    if (!during.length) return `<div class="empty">Cap missió en aquesta fase.</div>`;
+    const days = [...new Set(during.map(m => m.day || 0))].sort((a, b) => a - b);
+    return days.map(dn => {
+      const info = (c.agenda || []).find(a => a.day === dn);
+      const rows = during.filter(m => (m.day || 0) === dn).map(missionRow).join("");
+      return `<div class="mday">
+        <div class="mday-head"><span class="mday-badge">Dia ${dn}</span>${info ? `<span class="mday-date">${esc(info.date)}</span>` : ""}</div>
+        <div class="mlist">${rows}</div>
+      </div>`;
+    }).join("");
   }
 
   function missionRow(m) {
@@ -406,6 +457,7 @@ const App = (() => {
           <div class="pp-cover-ic">${UI.icon("stamp", 30)}</div>
           <div><b>The Explorer Society</b><span>${st.relics}/${st.totalCities} tresors · ${st.countries} països</span></div>
         </div>
+        <a class="rec-link" href="#/records">${UI.icon("heart", 18)} <span>Els records del viatge · ${st.cards}/${st.totalCards} cartes</span> ${UI.icon("arrow", 16)}</a>
         <div class="pp-pages">
           ${GUILD.cities.map(c => {
             const cp = Store.cityProgress(c.id);
@@ -471,6 +523,89 @@ const App = (() => {
         <button class="sound-toggle" onclick="App.toggleSound()">${UI.icon(UI.isMuted()?"mute":"sound",18)} So ${UI.isMuted()?"desactivat":"activat"}</button>
         <button class="reset-link" onclick="App.resetAll()">Reiniciar el progrés de l'equip</button>
       </div>`;
+  }
+
+  /* ===================== RECORDS (cartes) ===================== */
+  let momentPhotoData = null;
+  function viewRecords() {
+    const st = Store.stats();
+    const entries = dayEntries();
+    return `
+      ${topbar("Els records", "#/")}
+      <div class="pad">
+        <div class="records-hero">
+          <div class="rec-hero-ic">${UI.icon("heart", 26)}</div>
+          <div><b>${st.cards}/${st.totalCards} cartes</b><span>Cada dia, guarda un moment. Al final del viatge tindràs el record de tota l'aventura.</span></div>
+        </div>
+        <div class="records-list">
+          ${entries.map(e => recordCard(e)).join("")}
+        </div>
+      </div>`;
+  }
+  function recordCard(e) {
+    const cd = Store.card(e.key);
+    const label = `Dia ${e.day} · ${esc(e.date)} · ${esc(e.city)}`;
+    if (cd && cd.moment) {
+      return `<div class="rec-card done" style="--c:${e.color}" onclick="App.openMoment('${e.key}')">
+        ${cd.photo ? `<div class="rec-photo" style="background-image:url('${cd.photo}')"></div>` : `<div class="rec-nophoto" style="background:${e.color}">${UI.icon("heart", 26)}</div>`}
+        <div class="rec-body"><div class="rec-day">${label}</div><div class="rec-moment">${esc(cd.moment)}</div></div>
+      </div>`;
+    }
+    return `<div class="rec-card empty" style="--c:${e.color}" onclick="App.openMoment('${e.key}')">
+      <div class="rec-empty-ic">${UI.icon("plus", 20)}</div>
+      <div class="rec-body"><div class="rec-day">${label}</div><div class="rec-empty-txt">Guardar un moment d'aquest dia</div></div>
+    </div>`;
+  }
+  function openMoment(key) {
+    const e = dayEntries().find(x => x.key === key); if (!e) return;
+    const cd = Store.card(key) || {};
+    momentPhotoData = cd.photo || null;
+    const isCustom = cd.moment && !e.plan.includes(cd.moment);
+    const opts = e.plan.map((p, i) =>
+      `<label class="mo-opt"><input type="radio" name="mo" value="${i}" ${cd.moment === p ? "checked" : ""}><span>${esc(p)}</span></label>`).join("");
+    UI.modal(`<div class="mo">
+      <div class="mo-title">Quin moment guardaràs?</div>
+      <div class="mo-sub" style="--c:${e.color}">Dia ${e.day} · ${esc(e.date)} · ${esc(e.city)}</div>
+      <div class="mo-opts">
+        ${opts}
+        <label class="mo-opt"><input type="radio" name="mo" value="custom" ${isCustom ? "checked" : ""}><span>Un altre moment...</span></label>
+        <input id="moCustom" class="mo-custom" placeholder="Escriu el teu moment" value="${isCustom ? esc(cd.moment) : ""}">
+      </div>
+      <div class="mo-photo">
+        <img id="moPreview" class="mo-preview ${momentPhotoData ? "on" : ""}" ${momentPhotoData ? `src="${momentPhotoData}"` : ""}>
+        <label class="mo-photobtn">${UI.icon("camera", 18)} <span>${momentPhotoData ? "Canviar foto" : "Afegir foto"}</span>
+          <input type="file" accept="image/*" onchange="App.momentPhoto(this)" hidden></label>
+      </div>
+      <button class="btn btn-lg" onclick="App.saveMoment('${key}')">Guardar la carta ${UI.icon("check", 18)}</button>
+      ${cd.moment ? `<button class="btn btn-ghost" onclick="App.deleteMoment('${key}')">Esborrar la carta</button>` : ""}
+    </div>`);
+  }
+  function momentPhoto(input) {
+    const f = input.files && input.files[0]; if (!f) return;
+    readPhoto(f, (durl) => {
+      momentPhotoData = durl;
+      const img = document.getElementById("moPreview");
+      if (img) { img.src = durl; img.classList.add("on"); }
+    });
+  }
+  function saveMoment(key) {
+    const e = dayEntries().find(x => x.key === key); if (!e) return;
+    const sel = document.querySelector('input[name="mo"]:checked');
+    let moment = "";
+    if (sel) moment = sel.value === "custom" ? ((document.getElementById("moCustom") || {}).value || "") : (e.plan[+sel.value] || "");
+    if (!moment.trim()) { UI.toast("Tria o escriu un moment"); return; }
+    const was = !!(Store.card(key) && Store.card(key).moment);
+    Store.saveCard(key, moment.trim(), momentPhotoData);
+    document.querySelector(".modal-wrap")?.remove();
+    momentPhotoData = null;
+    UI.confetti(); UI.sound.complete();
+    UI.toast(was ? "Carta actualitzada" : "Carta guardada · +10 XP");
+    rerender();
+  }
+  function deleteMoment(key) {
+    Store.deleteCard(key); momentPhotoData = null;
+    document.querySelector(".modal-wrap")?.remove();
+    UI.sound.tap(); rerender();
   }
 
   /* ===================== CELEBRACIÓ ===================== */
@@ -556,6 +691,7 @@ const App = (() => {
       case "mission": if (lastMission !== arg) { quizPick = null; lastMission = arg; } html = viewMission(arg); tab = "#/ruta"; break;
       case "passport": html = viewPassport(); tab = "#/passport"; break;
       case "collec": html = viewCollec(arg); tab = "#/collec"; break;
+      case "records": html = viewRecords(); tab = "#/passport"; break;
       case "equip": html = viewEquip(); tab = "#/equip"; break;
       default: html = viewHome();
     }
@@ -567,7 +703,7 @@ const App = (() => {
 
   function start() { window.addEventListener("hashchange", render); render(); }
 
-  return { start, render, rerender, ...A };
+  return { start, render, rerender, openMoment, momentPhoto, saveMoment, deleteMoment, ...A };
 })();
 
 window.addEventListener("DOMContentLoaded", App.start);
