@@ -584,6 +584,15 @@ const App = (() => {
       ${cd.moment ? `<button class="btn btn-ghost" onclick="App.deleteMoment('${key}')">Esborrar la carta</button>` : ""}
     </div>`);
   }
+  function scrollRecordsTo(key) {
+    const idx = dayEntries().findIndex(e => e.key === key);
+    const sl = document.querySelector(".records-slider");
+    if (!sl || idx < 0) return;
+    const card = sl.querySelector(".rec-card");
+    const w = (card ? card.offsetWidth : sl.clientWidth) + 16;
+    sl.scrollLeft = idx * w;
+    const p = document.getElementById("recPos"); if (p) p.textContent = idx + 1;
+  }
   function momentPhoto(input) {
     const f = input.files && input.files[0]; if (!f) return;
     readPhoto(f, (durl) => {
@@ -605,11 +614,13 @@ const App = (() => {
     UI.confetti(); UI.sound.complete();
     UI.toast(was ? "Carta actualitzada" : "Carta guardada · +10 XP");
     rerender();
+    scrollRecordsTo(key);
   }
   function deleteMoment(key) {
     Store.deleteCard(key); momentPhotoData = null;
     document.querySelector(".modal-wrap")?.remove();
     UI.sound.tap(); rerender();
+    scrollRecordsTo(key);
   }
 
   /* ===================== CELEBRACIÓ ===================== */
