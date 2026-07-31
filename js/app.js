@@ -537,23 +537,27 @@ const App = (() => {
           <div class="rec-hero-ic">${UI.icon("heart", 26)}</div>
           <div><b>${st.cards}/${st.totalCards} cartes</b><span>Cada dia, guarda un moment. Al final del viatge tindràs el record de tota l'aventura.</span></div>
         </div>
-        <div class="records-list">
+        <div class="records-slider" onscroll="App.recScroll(this)">
           ${entries.map(e => recordCard(e)).join("")}
         </div>
+        <div class="rec-pos"><span id="recPos">1</span> / ${entries.length} · llisca per passar les cartes</div>
       </div>`;
   }
   function recordCard(e) {
     const cd = Store.card(e.key);
-    const label = `Dia ${e.day} · ${esc(e.date)} · ${esc(e.city)}`;
+    const label = `Dia ${e.day} · ${esc(e.city)}`;
     if (cd && cd.moment) {
+      const top = cd.photo
+        ? `<div class="rec-top" style="background-image:url('${cd.photo}')"></div>`
+        : `<div class="rec-top nophoto" style="--c:${e.color}">${UI.icon("heart", 26)}</div>`;
       return `<div class="rec-card done" style="--c:${e.color}" onclick="App.openMoment('${e.key}')">
-        ${cd.photo ? `<div class="rec-photo" style="background-image:url('${cd.photo}')"></div>` : `<div class="rec-nophoto" style="background:${e.color}">${UI.icon("heart", 26)}</div>`}
+        ${top}
         <div class="rec-body"><div class="rec-day">${label}</div><div class="rec-moment">${esc(cd.moment)}</div></div>
       </div>`;
     }
     return `<div class="rec-card empty" style="--c:${e.color}" onclick="App.openMoment('${e.key}')">
-      <div class="rec-empty-ic">${UI.icon("plus", 20)}</div>
-      <div class="rec-body"><div class="rec-day">${label}</div><div class="rec-empty-txt">Guardar un moment d'aquest dia</div></div>
+      <div class="rec-top empty" style="--c:${e.color}">${UI.icon("plus", 24)}</div>
+      <div class="rec-body"><div class="rec-day">${label}</div><div class="rec-empty-txt">Afegir un moment</div></div>
     </div>`;
   }
   function openMoment(key) {
@@ -631,6 +635,11 @@ const App = (() => {
     skipOnboard() { Store.setOnboarded(); forceOnboard = false; location.hash = "#/"; render(); },
     showOnboarding() { forceOnboard = true; obStep = 0; UI.sound.tap(); window.scrollTo(0, 0); render(); },
     setPhase(p) { cityPhase = p; UI.sound.tap(); rerender(); },
+    recScroll(el) {
+      const card = el.querySelector(".rec-card"); if (!card) return;
+      const idx = Math.max(0, Math.round(el.scrollLeft / (card.offsetWidth + 16)));
+      const p = document.getElementById("recPos"); if (p) p.textContent = idx + 1;
+    },
     curioScroll(el) {
       const dots = el.nextElementSibling;
       if (!dots || !dots.classList.contains("curio-dots")) return;
