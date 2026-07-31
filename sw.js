@@ -1,9 +1,10 @@
 /* Service Worker — The Explorers Guild (offline) */
-const CACHE = "guild-v2-23";
+const CACHE = "guild-v2-32";
 const ASSETS = [
   "./", "./index.html",
   "./css/app.css", "./css/fonts.css",
   "./js/data.js", "./js/ui.js", "./js/store.js", "./js/app.js",
+  "./audio/adventures-begin.m4a",
   "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png",
   "./fonts/nunito_XRXV3I6Li01BKofIMeaBXso.woff2",
@@ -17,6 +18,7 @@ const ASSETS = [
   "./fonts/poppins_pxiByp8kv8JHgFVrLDD4Z11lFc-K.woff2",
   "./fonts/poppins_pxiByp8kv8JHgFVrLDD4Z1JlFc-K.woff2",
   "./fonts/poppins_pxiByp8kv8JHgFVrLDD4Z1xlFQ.woff2",
+  "./fonts/caveat-latin.woff2",
   "./fonts/poppins_pxiByp8kv8JHgFVrLEj6Z11lFc-K.woff2",
   "./fonts/poppins_pxiByp8kv8JHgFVrLEj6Z1JlFc-K.woff2",
   "./fonts/poppins_pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2",

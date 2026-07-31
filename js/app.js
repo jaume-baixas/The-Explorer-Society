@@ -56,24 +56,316 @@ const App = (() => {
     r.readAsDataURL(file);
   }
 
-  /* ===================== ONBOARDING ===================== */
-  let obStep = 0, forceOnboard = false;
-  function viewOnboard() {
-    const it = GUILD_INTRO[obStep];
-    const last = obStep === GUILD_INTRO.length - 1;
-    return `
-      <div class="ob">
-        <div class="ob-skip" onclick="App.skipOnboard()">Salta</div>
-        <div class="ob-art"><div class="ob-ic" style="--c:${["#5f7d2a","#4e9d4e","#2c5220"][obStep]}">${UI.icon(it.icon, 76)}</div></div>
-        <div class="ob-body">
-          <div class="ob-kicker">THE EXPLORER SOCIETY</div>
-          <h1 class="ob-title">${esc(it.title)}</h1>
-          <p class="ob-text">${esc(it.text)}</p>
-        </div>
-        <div class="ob-dots">${GUILD_INTRO.map((_, i) => `<i class="${i === obStep ? "on" : ""}"></i>`).join("")}</div>
-        <button class="btn btn-lg" onclick="App.nextOnboard()">${last ? "Comença l'aventura" : "Següent"} ${UI.icon("arrow", 20)}</button>
-      </div>`;
+  /* ===================== ONBOARDING CINEMATOGRÀFIC =====================
+     Cerimònia d'iniciació (~50s). Brúixola → llum daurada → escenes →
+     arxius d'exploradors → el passaport s'obre → noms + segell → missatge
+     de la Society → el passaport es tanca → pantalla final amb la família. */
+  let forceOnboard = false, cinTimers = [];
+
+  // --- Brúixola de llautó (SVG) ---
+  function cinCompass() {
+    let ticks = "";
+    for (let i = 0; i < 24; i++) {
+      const a = i * 15 * Math.PI / 180, r1 = 77, r2 = i % 6 === 0 ? 60 : (i % 2 ? 71 : 67);
+      ticks += `<line x1="${(100 + r1 * Math.sin(a)).toFixed(1)}" y1="${(100 - r1 * Math.cos(a)).toFixed(1)}" x2="${(100 + r2 * Math.sin(a)).toFixed(1)}" y2="${(100 - r2 * Math.cos(a)).toFixed(1)}"/>`;
+    }
+    return `<svg viewBox="0 0 200 200" class="cmp" aria-hidden="true">
+      <defs>
+        <radialGradient id="brass" cx="50%" cy="34%" r="72%"><stop offset="0%" stop-color="#f6e2a4"/><stop offset="46%" stop-color="#d9b45b"/><stop offset="100%" stop-color="#7e5f27"/></radialGradient>
+        <radialGradient id="dial" cx="50%" cy="42%" r="66%"><stop offset="0%" stop-color="#22332b"/><stop offset="100%" stop-color="#0b1310"/></radialGradient>
+      </defs>
+      <circle cx="100" cy="100" r="95" fill="url(#brass)"/>
+      <circle cx="100" cy="100" r="84" fill="#0b1310"/>
+      <circle cx="100" cy="100" r="80" fill="url(#dial)" stroke="#d9b45b" stroke-width="1.2"/>
+      <g stroke="#d9b45b" stroke-width="1.3" opacity=".85">${ticks}</g>
+      <g fill="#ecdca8" font-family="Poppins,sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+        <text x="100" y="35">N</text><text x="171" y="106">E</text><text x="100" y="177">S</text><text x="31" y="106">O</text>
+      </g>
+      <g class="cmp-rose" opacity=".5" stroke="#d9b45b" stroke-width="1"><path d="M100 46 L108 100 L100 154 L92 100 Z" fill="none"/><path d="M46 100 L100 92 L154 100 L100 108 Z" fill="none"/></g>
+      <g class="cmp-needle">
+        <polygon points="100,44 109,100 100,110 91,100" fill="#c65241"/>
+        <polygon points="100,156 109,100 100,90 91,100" fill="#ecdca8"/>
+      </g>
+      <circle cx="100" cy="100" r="7.5" fill="#d9b45b" stroke="#0b1310" stroke-width="2.5"/>
+    </svg>`;
   }
+
+  // --- Escenes il·lustrades (silueta flat sobre nit càlida) ---
+  // Escena adaptativa: cel = gradient CSS, sol = blob CSS, silueta = banda SVG
+  // ancorada a baix a tota l'amplada (mai es retalla en pantalles altes).
+  function cinScene(kind) {
+    const S = {
+      jungle:   { sky: ["#e0ecc9", "#eef1da"], sun: "#e9c765", sx: "73%", sy: "19%" },
+      desert:   { sky: ["#f3e2bf", "#f6edd4"], sun: "#f0b45f", sx: "27%", sy: "22%" },
+      mountain: { sky: ["#d8e6ea", "#eef1e2"], sun: "#ecdfad", sx: "71%", sy: "17%" },
+      temple:   { sky: ["#e7dced", "#f2ecdd"], sun: "#e9b06a", sx: "50%", sy: "21%" },
+      ocean:    { sky: ["#cfe6e0", "#ebf1de"], sun: "#f1d488", sx: "74%", sy: "19%" },
+    }[kind];
+    let sil = "";
+    if (kind === "jungle") sil = `
+      <path d="M0 200 L0 118 Q95 90 205 116 Q320 142 400 106 L400 200Z" fill="#8aa459"/>
+      <path d="M0 200 L0 150 Q110 126 235 152 Q335 172 400 150 L400 200Z" fill="#5f7d2a"/>
+      <path d="M0 200 L0 178 Q130 162 262 180 Q345 191 400 176 L400 200Z" fill="#3f5a20"/>
+      <path d="M60 200 Q52 132 74 96 Q92 132 80 200Z" fill="#4e6a25"/>
+      <path d="M338 200 Q350 128 326 92 Q302 132 320 200Z" fill="#4e6a25"/>`;
+    else if (kind === "desert") sil = `
+      <path d="M0 200 L0 138 Q150 100 280 140 Q350 162 400 146 L400 200Z" fill="#dcb87d"/>
+      <path d="M0 200 L0 168 Q160 138 300 172 Q360 186 400 172 L400 200Z" fill="#c69a58"/>
+      <path d="M0 200 L0 188 Q150 174 300 190 L400 186 L400 200Z" fill="#a87f42"/>`;
+    else if (kind === "mountain") sil = `
+      <path d="M0 200 L108 66 L196 200Z" fill="#93a7ac"/>
+      <path d="M150 200 L284 46 L400 200Z" fill="#728d90"/>
+      <path d="M108 66 L136 112 L92 118 L122 88Z" fill="#f5f0e3"/>
+      <path d="M284 46 L318 98 L262 106 L296 74Z" fill="#f5f0e3"/>
+      <path d="M0 200 L0 178 Q120 166 240 178 Q340 188 400 178 L400 200Z" fill="#5f7d2a" opacity=".85"/>`;
+    else if (kind === "temple") sil = `
+      <path d="M0 200 L0 168 L400 168 L400 200Z" fill="#9a7c4a"/>
+      <rect x="172" y="120" width="56" height="48" fill="#8a6a38"/>
+      <path d="M200 74 L146 122 L254 122Z" fill="#b58a4e"/>
+      <path d="M200 104 L176 124 L224 124Z" fill="#caa063"/>
+      <rect x="194" y="52" width="12" height="26" rx="4" fill="#e8b06a"/>
+      <circle cx="200" cy="48" r="6" fill="#e8b06a"/>`;
+    else sil = `
+      <path d="M0 200 L0 150 Q100 138 200 150 Q300 162 400 148 L400 200Z" fill="#84b3aa"/>
+      <path d="M0 172 Q55 162 110 172 T220 172 T330 172 T440 172" fill="none" stroke="#5f948c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M0 188 Q55 178 110 188 T220 188 T330 188 T440 188" fill="none" stroke="#4d7f77" stroke-width="5" stroke-linecap="round"/>`;
+    return `<div class="cin-scene" style="background:linear-gradient(180deg, ${S.sky[0]} 0%, ${S.sky[1]} 55%, var(--bg) 100%)">
+      <span class="cin-sun" style="left:${S.sx};top:${S.sy};background:radial-gradient(circle, ${S.sun} 0%, ${S.sun}00 68%)"></span>
+      <svg class="cin-sil" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${sil}</svg>
+    </div>`;
+  }
+
+  // --- Segell de cera daurat ---
+  function cinSeal() {
+    return `<svg viewBox="0 0 120 120" class="seal-svg" aria-hidden="true">
+      <defs><radialGradient id="wax" cx="42%" cy="36%" r="70%"><stop offset="0%" stop-color="#f4dd9c"/><stop offset="55%" stop-color="#d3a642"/><stop offset="100%" stop-color="#9a7526"/></radialGradient></defs>
+      <path d="${Array.from({length:24},(_,i)=>{const a=i*15*Math.PI/180,r=i%2?58:50;return (i?"L":"M")+(60+r*Math.cos(a)).toFixed(1)+" "+(60+r*Math.sin(a)).toFixed(1);}).join(" ")}Z" fill="url(#wax)"/>
+      <circle cx="60" cy="60" r="42" fill="none" stroke="#8a6a2a" stroke-width="1.4" opacity=".6"/>
+      <path d="M60 30 L66 60 L60 90 L54 60Z M30 60 L60 54 L90 60 L60 66Z" fill="#7c5f24" opacity=".8"/>
+      <circle cx="60" cy="60" r="6" fill="#7c5f24"/>
+    </svg>`;
+  }
+
+  // --- Diari d'expedició (pergamí amb ruta, croquis, fulla premsada) ---
+  function cinJournal() {
+    return `<svg viewBox="0 0 340 260" class="jbook" aria-hidden="true">
+      <defs><linearGradient id="pap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5ecd2"/><stop offset="100%" stop-color="#e6d7b0"/></linearGradient></defs>
+      <rect x="5" y="5" width="330" height="250" rx="12" fill="url(#pap)" stroke="#cbb680" stroke-width="1.5"/>
+      <line x1="170" y1="18" x2="170" y2="242" stroke="#cdbb8b" stroke-width="1" opacity=".7"/>
+      <!-- croquis de brúixola -->
+      <g transform="translate(56,74)" stroke="#9a7c3c" fill="none" stroke-width="1.4">
+        <circle r="26"/><circle r="19" opacity=".6"/>
+        <path d="M0 -30 L6 0 L0 30 L-6 0Z" fill="#9a7c3c" stroke="none"/>
+        <path d="M-30 0 L0 -6 L30 0 L0 6Z" fill="#b99a52" stroke="none" opacity=".8"/>
+      </g>
+      <!-- línies manuscrites -->
+      <g stroke="#8a774a" stroke-width="1.5" stroke-linecap="round" opacity=".55" fill="none">
+        <path d="M26 132 q12 -5 24 0 t24 0 t24 0 t20 0"/>
+        <path d="M26 150 q12 -5 24 0 t24 0 t18 0"/>
+        <path d="M26 168 q12 -5 24 0 t24 0 t24 0 t24 0"/>
+        <path d="M26 186 q12 -5 24 0 t20 0"/>
+      </g>
+      <!-- fulla premsada -->
+      <g transform="translate(70,216)">
+        <path d="M0 0 Q22 -26 48 -16 Q26 10 0 0Z" fill="#88a05a" opacity=".85"/>
+        <path d="M6 -3 L40 -15" stroke="#5f7d2a" stroke-width="1.4"/>
+        <path d="M14 -2 l6 -6 M22 -4 l6 -6 M30 -7 l6 -6" stroke="#5f7d2a" stroke-width="1" opacity=".7"/>
+      </g>
+      <!-- mapa: ruta amb pins -->
+      <path d="M196 60 Q252 70 232 116 Q214 156 288 178" fill="none" stroke="#b8894a" stroke-width="2.4" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <g fill="#b8552f"><circle cx="196" cy="60" r="4.5"/><circle cx="232" cy="116" r="4.5"/><circle cx="288" cy="178" r="4.5"/></g>
+      <!-- segell rectangular -->
+      <g transform="translate(250,66) rotate(-11)">
+        <rect x="-30" y="-17" width="60" height="34" rx="5" fill="none" stroke="#a2762f" stroke-width="1.8"/>
+        <text x="0" y="4" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12" font-weight="800" fill="#a2762f" letter-spacing="1">1887</text>
+      </g>
+      <!-- petit croquis d'estrella/planta -->
+      <g transform="translate(214,212)" stroke="#8a774a" stroke-width="1.5" fill="none" opacity=".6">
+        <path d="M0 8 Q-2 -6 0 -12 Q2 -6 0 8Z"/><path d="M0 -2 q-8 -4 -12 -12 M0 -2 q8 -4 12 -12"/>
+      </g>
+    </svg>`;
+  }
+
+  // --- Passaport (portada + doble pàgina oberta) ---
+  function cinPassport() {
+    const names = (GUILD.meta.team || []).map(n => `<span>${esc(n)}</span>`).join("");
+    return `<div class="pp" id="cinPass">
+      <div class="pp-cover">
+        <div class="pp-emboss">
+          ${cinCompass()}
+          <div class="pp-cover-t">THE EXPLORER<br>SOCIETY</div>
+          <div class="pp-cover-s">PASSAPORT D'EXPLORADOR</div>
+        </div>
+      </div>
+      <div class="pp-spread">
+        <div class="pp-page pp-left">
+          <div class="pp-watermark">${cinCompass()}</div>
+          <div class="pp-stampmark">EXPEDICIÓ · 2026</div>
+        </div>
+        <div class="pp-page pp-right">
+          <div class="pp-hdr">MEMBRES DE L'EXPEDICIÓ</div>
+          <div class="pp-names">${names}</div>
+          <div class="pp-meta">
+            <div><b>Rang</b><span>Exploradors</span></div>
+            <div><b>Explorer ID</b><span>#04821</span></div>
+            <div><b>Estat</b><span>Nous membres</span></div>
+          </div>
+          <div class="pp-seal">${cinSeal()}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const CIN_TEAM = (GUILD.meta.team || []).join(" · ");
+
+  function viewOnboard() {
+    return `<div class="cin" id="cin">
+      <div class="cin-flash" id="cinFlash"></div>
+      <div class="cin-mute ${UI.isMuted() ? "off" : ""}" onclick="App.cinMute(event)">${UI.icon("sound", 19)}</div>
+      <div class="cin-skip" onclick="App.skipOnboard()">Salta</div>
+
+      <section class="cin-stage" data-s="1">
+        <div class="cin-hero-cmp">${cinCompass()}</div>
+        <div class="cin-hint">Toca per començar</div>
+      </section>
+
+      <section class="cin-stage" data-s="2">
+        <div class="cin-glow"></div>
+        <div class="cin-lines">
+          <p class="cl" data-l="0">Durant segles…</p>
+          <p class="cl" data-l="1">…els membres de The Explorer Society</p>
+          <p class="cl" data-l="2">…han recorregut el món.</p>
+        </div>
+      </section>
+
+      <section class="cin-stage" data-s="3">
+        <div class="cin-scenes">
+          ${cinScene("jungle")}${cinScene("desert")}${cinScene("mountain")}${cinScene("temple")}${cinScene("ocean")}
+        </div>
+        <div class="cin-scrim"></div>
+        <div class="cin-lines cin-lines-scene">
+          <p class="cl" data-l="0">No buscaven tresors.</p>
+          <p class="cl cl-gold" data-l="1">Buscaven històries.</p>
+        </div>
+      </section>
+
+      <section class="cin-stage" data-s="4">
+        <div class="cin-journal">${cinJournal()}<div class="jseal">${cinSeal()}</div></div>
+        <div class="cin-lines cin-lines-b"><p class="cl" data-l="0">Cada expedició ampliava el coneixement del món.</p></div>
+      </section>
+
+      <section class="cin-stage" data-s="5">
+        <div class="cin-pass-wrap">${cinPassport()}</div>
+        <div class="cin-lines cin-lines-b">
+          <p class="cl" data-l="0">Encara queda molt per descobrir.</p>
+          <p class="cl" data-l="1">La següent pàgina…</p>
+          <p class="cl cl-gold" data-l="2">…és la vostra.</p>
+        </div>
+      </section>
+
+      <section class="cin-stage" data-s="6">
+        <div class="cin-glow"></div>
+        <div class="cin-lines">
+          <p class="cl" data-l="0">Avui entreu a formar part de…</p>
+          <p class="cl cl-title" data-l="1">The Explorer Society</p>
+          <p class="cl" data-l="2">No viatgem per col·leccionar llocs.</p>
+          <p class="cl cl-gold" data-l="3">Explorem per entendre el món.</p>
+        </div>
+      </section>
+
+      <section class="cin-stage" data-s="7">
+        <div class="cin-close">
+          <div class="cin-close-cmp">${cinCompass()}</div>
+          <div class="cin-cover-final">
+            <div class="pp-emboss">${cinSeal()}<div class="pp-cover-t">THE EXPLORER<br>SOCIETY</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cin-stage" data-s="8">
+        <div class="cin-final">
+          <div class="cin-final-seal">${cinSeal()}</div>
+          <div class="cin-final-team">${esc(CIN_TEAM)}</div>
+          <p class="cin-final-l1">La vostra expedició està preparada.</p>
+          <p class="cin-final-l2">Malàisia us espera.</p>
+          <div class="cin-cta-wrap"><button class="btn btn-lg" onclick="App.finishOnboard()">Comença la primera expedició ${UI.icon("arrow", 20)}</button></div>
+          <p class="cin-final-note">El món està ple d'històries. És hora de descobrir-les.</p>
+        </div>
+      </section>
+    </div>`;
+  }
+
+  function cinClear() { cinTimers.forEach(t => clearTimeout(t)); cinTimers = []; }
+
+  // El clip de música ja està retallat perquè el "drop" caigui al segon 24,
+  // exactament quan s'estampa el segell. Es reprodueix des de 0.
+  let cinStarted = false, cinBeginAt = 0;
+  // Prepara la intro: mostra la brúixola i espera el primer toc (necessari per
+  // reproduir àudio al mòbil). En tocar, arrenca música + línia de temps.
+  function startCinematic() {
+    cinClear();
+    cinStarted = false;
+    const root = document.getElementById("cin");
+    if (!root) return;
+    try { UI.track.preload(); } catch (err) {}
+    requestAnimationFrame(() => document.querySelector('.cin-stage[data-s="1"]')?.classList.add("on"));
+    cinTimers.push(setTimeout(() => { if (!cinStarted) root.classList.add("cin-armed"); }, 1500));
+    const begin = (e) => {
+      if (cinStarted) return;
+      if (e && e.target && e.target.closest && (e.target.closest(".cin-skip") || e.target.closest(".cin-mute"))) return;
+      cinStarted = true;
+      root.classList.remove("cin-armed"); root.classList.add("cin-begun");
+      root.removeEventListener("pointerdown", begin);
+      // Ancora la línia de temps a l'inici REAL de la música (evita que el
+      // "drop" es desincronitzi pel temps de buffering). Sense so, arrenca ja.
+      let launched = false;
+      const launch = () => { if (launched) return; launched = true; cinBeginAt = (window.performance || Date).now(); runCinTimeline(); };
+      if (UI.isMuted()) { launch(); return; }
+      try { UI.track.start(0, launch); } catch (err) { launch(); }
+      cinTimers.push(setTimeout(launch, 1800));   // xarxa de seguretat si l'àudio no arrenca
+    };
+    root.addEventListener("pointerdown", begin);
+  }
+
+  function runCinTimeline() {
+    if (!document.getElementById("cin")) return;
+    const T = (ms, fn) => cinTimers.push(setTimeout(fn, ms));
+    const stage = n => document.querySelectorAll(".cin-stage").forEach(s => s.classList.toggle("on", s.dataset.s === String(n)));
+    const line = (n, i) => { const el = document.querySelector(`.cin-stage[data-s="${n}"] .cl[data-l="${i}"]`); if (el) el.classList.add("show"); };
+    const scene = i => document.querySelectorAll('.cin-stage[data-s="3"] .cin-scene').forEach((s, k) => s.classList.toggle("on", k === i));
+    const pass = cls => { const p = document.getElementById("cinPass"); if (p) p.classList.add(cls); };
+    const flash = () => { const f = document.getElementById("cinFlash"); if (f) { f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); } };
+
+    // Sincronitzat amb "Adventures Begin" (80 BPM, compàs de 3s). Els canvis
+    // cauen en temps musicals; el segell s'estampa al DROP del tema.
+    // 2 — llum daurada (compassos 1–2)
+    T(3000, () => stage(2));
+    T(3000, () => line(2, 0)); T(4500, () => line(2, 1)); T(6000, () => line(2, 2));
+    // 3 — escenes (comença el "breakdown" tranquil)
+    T(9000, () => { stage(3); scene(0); });
+    T(10500, () => { scene(1); line(3, 0); });
+    T(12000, () => scene(2)); T(13500, () => scene(3));
+    T(15000, () => { scene(4); line(3, 1); });
+    // 4 — arxius d'exploradors
+    T(16500, () => { stage(4); line(4, 0); });
+    // 5 — el passaport s'obre + noms (tensió del breakdown)
+    T(18000, () => { stage(5); pass("open"); });
+    T(18300, () => line(5, 0)); T(19500, () => line(5, 1)); T(21000, () => line(5, 2));
+    T(22200, () => pass("named"));
+    // DROP del tema (música 99s) → s'estampa el segell
+    T(24000, () => { pass("sealed"); flash(); });
+    // 6 — missatge de la Society (secció triomfal)
+    T(26000, () => stage(6));
+    T(27000, () => line(6, 0)); T(28500, () => line(6, 1)); T(30000, () => line(6, 2)); T(31500, () => line(6, 3));
+    // 7 — el passaport es tanca, brúixola al nord
+    T(34000, () => stage(7));
+    // 8 — pantalla final
+    T(37000, () => stage(8));
+    // Fosa de la música quan la pantalla final ja respira
+    T(41500, () => { try { UI.track.stop(4); } catch (e) {} });
+  }
+
+  function cinGoFinal() { cinClear(); document.querySelectorAll(".cin-stage").forEach(s => s.classList.toggle("on", s.dataset.s === "8")); }
 
   /* ===================== TOPBAR ===================== */
   function topbar(title, back) {
@@ -642,9 +934,20 @@ const App = (() => {
 
   /* ===================== ACCIONS ===================== */
   const A = {
-    nextOnboard() { if (obStep < GUILD_INTRO.length - 1) { obStep++; UI.sound.tap(); render(); } else { Store.setOnboarded(); forceOnboard = false; location.hash = "#/"; render(); } },
-    skipOnboard() { Store.setOnboarded(); forceOnboard = false; location.hash = "#/"; render(); },
-    showOnboarding() { forceOnboard = true; obStep = 0; UI.sound.tap(); window.scrollTo(0, 0); render(); },
+    skipOnboard() { try { UI.track.stop(0.8); } catch (e) {} cinGoFinal(); },
+    finishOnboard() { cinClear(); try { UI.track.stop(0.8); } catch (e) {} Store.setOnboarded(); forceOnboard = false; location.hash = "#/"; render(); },
+    showOnboarding() { forceOnboard = true; window.scrollTo(0, 0); render(); },
+    cinMute(e) {
+      if (e) e.stopPropagation();
+      const m = UI.toggleMute();
+      if (m) { try { UI.track.stop(0.4); } catch (err) {} }       // silencia
+      else if (cinStarted) {                                       // reprèn sincronitzat amb la imatge
+        const el = (window.performance || Date).now();
+        const off = Math.max(0, (el - cinBeginAt) / 1000);          // temps del clip = temps de la intro
+        try { UI.track.start(off); } catch (err) {}
+      }
+      document.querySelector(".cin-mute")?.classList.toggle("off", m);
+    },
     setPhase(p) { cityPhase = p; UI.sound.tap(); rerender(); },
     recScroll(el) {
       const card = el.querySelector(".rec-card"); if (!card) return;
@@ -700,7 +1003,7 @@ const App = (() => {
 
   function render() {
     const view = $("view"), nav = $("nav");
-    if (!Store.onboarded() || forceOnboard) { view.innerHTML = viewOnboard(); nav.innerHTML = ""; document.body.className = "screen-plain"; return; }
+    if (!Store.onboarded() || forceOnboard) { view.innerHTML = viewOnboard(); nav.innerHTML = ""; document.body.className = "screen-plain cin-body"; startCinematic(); return; }
     document.body.className = "";
     const { seg, arg } = parse(); let html, tab = "#/";
     if (["", "ruta", "passport", "collec", "equip"].includes(seg)) lastList = location.hash || "#/";

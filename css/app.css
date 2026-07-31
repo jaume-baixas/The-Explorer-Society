@@ -494,3 +494,175 @@ body.screen-plain #view { padding-bottom: 0; }
 .modal { max-height: 92vh; overflow-y: auto; }
 
 @media (min-width: 501px) { body { background: #d8ddd8; } #app { box-shadow: 0 0 60px rgba(0,0,0,.1); background: var(--bg); min-height: 100vh; } }
+
+/* =========================================================================
+   ONBOARDING CINEMATOGRÀFIC — cerimònia d'iniciació
+   ========================================================================= */
+body.cin-body { overflow: hidden; background: var(--bg); }
+:root { --cin-gold: #c69433; --cin-accent: #5f7d2a; --cin-warm: #b1863a; }
+
+.cin { position: fixed; inset: 0; z-index: 100; overflow: hidden;
+  background: radial-gradient(125% 78% at 50% 12%, #f4eedd 0%, #ece5d3 52%, #e1dac4 100%);
+  font-family: var(--f-head); }
+.cin-skip { position: absolute; top: calc(16px + var(--safe-t)); right: 20px; z-index: 20;
+  color: var(--ink-soft); font-size: 14px; font-weight: 700; letter-spacing: .02em;
+  padding: 8px 15px; border: 2px solid var(--line); border-radius: 999px; background: var(--white);
+  cursor: pointer; transition: opacity .4s; box-shadow: var(--sh-sm); }
+.cin:has(.cin-stage[data-s="8"].on) .cin-skip { opacity: 0; pointer-events: none; }
+.cin-mute { position: absolute; top: calc(14px + var(--safe-t)); left: 20px; z-index: 21;
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px;
+  background: var(--white); border: 2px solid var(--line); color: var(--ink-soft);
+  box-shadow: var(--sh-sm); cursor: pointer; transition: opacity .3s; }
+.cin-mute.off { opacity: .45; }
+.cin-mute .ic { stroke: currentColor; }
+
+/* "Toca per començar" */
+.cin-hint { margin-top: 30px; color: var(--ink-soft); font-weight: 800; font-size: 13px;
+  letter-spacing: .16em; text-transform: uppercase; opacity: 0; transition: opacity .8s ease; }
+.cin.cin-armed .cin-hint { animation: cinHint 2.2s ease-in-out infinite; }
+.cin.cin-begun .cin-hint { opacity: 0 !important; animation: none; }
+@keyframes cinHint { 0%, 100% { opacity: .4; } 50% { opacity: .95; } }
+
+.cin-stage { position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 26px;
+  padding: calc(40px + var(--safe-t)) 30px calc(40px + var(--safe-b));
+  opacity: 0; pointer-events: none; transition: opacity 1s ease; }
+.cin-stage.on { opacity: 1; pointer-events: auto; }
+
+/* Text cinematogràfic */
+.cin-lines { position: relative; z-index: 4; text-align: center; max-width: 460px;
+  display: flex; flex-direction: column; gap: 16px; }
+.cin-lines-b { position: absolute; left: 0; right: 0; bottom: clamp(46px, 11vh, 104px); padding: 0 30px; }
+.cl { margin: 0; color: var(--ink); font-weight: 700; font-size: clamp(20px, 6vw, 27px);
+  line-height: 1.34; letter-spacing: -.01em; opacity: 0; transform: translateY(10px);
+  transition: opacity 1s ease, transform 1s ease; }
+.cl.show { opacity: 1; transform: none; }
+.cl-gold { color: var(--cin-accent); font-weight: 800; }
+.cl-title { font-weight: 800; font-size: clamp(27px, 8.5vw, 40px); letter-spacing: -.01em; color: var(--deep); }
+
+/* Glow càlid */
+.cin-glow { position: absolute; top: 46%; left: 50%; width: 130vw; height: 130vw;
+  max-width: 700px; max-height: 700px; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(240,166,58,.16) 0%, rgba(240,166,58,.05) 42%, transparent 66%);
+  pointer-events: none; }
+
+/* 1 — Brúixola */
+.cin-hero-cmp { width: min(60vw, 244px); filter: drop-shadow(0 14px 30px rgba(70,56,20,.25)); }
+.cin-hero-cmp .cmp { width: 100%; height: auto; }
+.cin-stage[data-s="1"].on .cmp-needle { transform-origin: 100px 100px; animation: cinNeedle 14s ease-in-out infinite; }
+.cin-stage[data-s="1"].on .cmp { animation: cinBreathe 7s ease-in-out infinite; }
+@keyframes cinNeedle { 0% { transform: rotate(-16deg);} 50% { transform: rotate(18deg);} 100% { transform: rotate(-16deg);} }
+@keyframes cinBreathe { 0%,100% { transform: scale(1);} 50% { transform: scale(1.035);} }
+
+/* 3 — Escenes il·lustrades (adaptatives a qualsevol pantalla) */
+.cin-scenes { position: absolute; inset: 0; }
+.cin-scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; transition: opacity 1.1s ease; }
+.cin-scene.on { opacity: 1; }
+.cin-sun { position: absolute; width: 40vw; height: 40vw; max-width: 220px; max-height: 220px;
+  border-radius: 50%; transform: translate(-50%, -50%); filter: blur(1px); opacity: .85; }
+.cin-sil { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block; }
+.cin-scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, transparent 78%, color-mix(in srgb, var(--bg) 55%, transparent) 100%); }
+.cin-lines-scene { position: absolute; left: 0; right: 0; top: 42%; transform: translateY(-50%); padding: 0 30px; }
+
+/* 4 — Diari d'expedició (pergamí) */
+.cin-journal { position: relative; width: min(84vw, 350px); }
+.cin-journal .jbook { width: 100%; height: auto; display: block; border-radius: 14px;
+  border: 2px solid #d8c79a; box-shadow: 0 18px 38px rgba(70,56,20,.2); }
+.cin-stage[data-s="4"].on .jbook { animation: cinPop 1s cubic-bezier(.2,1.1,.3,1) both; transform-origin: center bottom; }
+.cin-journal .jseal { position: absolute; top: -20px; right: -6px; width: 66px; opacity: 0; transform: scale(1.9) rotate(-14deg); }
+.cin-stage[data-s="4"].on .jseal { animation: cinSealIn .55s cubic-bezier(.3,1.5,.5,1) .75s both; }
+@keyframes cinPop { 0% { opacity: 0; transform: scale(.72) translateY(18px);} 100% { opacity: 1; transform: none;} }
+@keyframes cinSealIn { 0% { opacity: 0; transform: scale(1.9) rotate(-14deg);} 100% { opacity: 1; transform: scale(1) rotate(-9deg);} }
+
+/* 5 — Passaport */
+.cin-pass-wrap { perspective: 1400px; width: 100%; display: flex; justify-content: center; }
+.pp { position: relative; width: min(66vw, 232px); aspect-ratio: 0.8; }
+.pp-cover, .pp-spread { position: absolute; top: 0; height: 100%; border-radius: 14px; }
+.pp-cover { inset: 0; z-index: 3;
+  background: linear-gradient(155deg, #24472f 0%, #18301f 60%, #12261a 100%);
+  border: 2px solid var(--amber); box-shadow: 0 18px 38px rgba(24,48,31,.34);
+  display: grid; place-items: center; text-align: center;
+  transform: scale(.7); opacity: 0; transition: transform 1.1s cubic-bezier(.2,.9,.3,1), opacity 1s ease; }
+.cin-stage[data-s="5"].on .pp-cover { transform: scale(1); opacity: 1; }
+.pp .pp-emboss { display: grid; place-items: center; gap: 10px; padding: 14px; }
+.pp-emboss .cmp { width: 88px; opacity: .95; }
+.pp-cover-t { font-weight: 800; font-size: 15px; letter-spacing: .12em; color: var(--sun); line-height: 1.4; }
+.pp-cover-s { font-size: 8.5px; letter-spacing: .3em; color: rgba(240,166,58,.85); font-weight: 700; }
+.cin-stage.on .pp.open .pp-cover { transform: rotateY(-42deg) scale(.9); opacity: 0; }
+
+.pp-spread { left: 50%; width: min(92vw, 400px); transform: translateX(-50%) scale(.92);
+  z-index: 2; opacity: 0; display: flex; border-radius: 14px; overflow: hidden;
+  background: #f3ead2; border: 2px solid #d8c79a; box-shadow: 0 18px 40px rgba(70,56,20,.24);
+  transition: opacity 1s ease .45s, transform 1s ease .45s; }
+.pp.open .pp-spread { opacity: 1; transform: translateX(-50%) scale(1); }
+.pp-page { flex: 1; position: relative; padding: 18px 16px; }
+.pp-page.pp-left { background: linear-gradient(120deg, #efe4c6, #f5edd6); box-shadow: inset -14px 0 22px -14px rgba(90,70,30,.5); }
+.pp-page.pp-right { background: linear-gradient(200deg, #f6eeda, #efe4c6); box-shadow: inset 14px 0 22px -14px rgba(90,70,30,.5); }
+.pp-watermark { position: absolute; inset: 0; display: grid; place-items: center; opacity: .12; }
+.pp-watermark .cmp { width: 74%; }
+.pp-stampmark { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%) rotate(-7deg);
+  border: 1.5px solid #b98d3f; color: #a2762f; font-weight: 800; font-size: 9px; letter-spacing: .14em;
+  padding: 5px 8px; border-radius: 5px; opacity: .8; }
+.pp-hdr { font-size: 8.5px; letter-spacing: .18em; color: #9a7c3c; font-weight: 800; margin-bottom: 8px; }
+.pp-names { display: flex; flex-direction: column; gap: 0; margin-bottom: 12px;
+  font-family: "Caveat", "Snell Roundhand", "Segoe Script", cursive; font-weight: 700;
+  color: #24331f; font-size: clamp(23px, 6.2vw, 31px); line-height: 1.12; }
+.pp-names span { opacity: 0; transform: translateY(6px); transition: opacity .7s ease, transform .7s ease; }
+.pp.named .pp-names span { opacity: 1; transform: none; }
+.pp.named .pp-names span:nth-child(2) { transition-delay: .18s; }
+.pp.named .pp-names span:nth-child(3) { transition-delay: .36s; }
+.pp.named .pp-names span:nth-child(4) { transition-delay: .54s; }
+.pp-meta { display: flex; flex-direction: column; gap: 4px; opacity: 0; transition: opacity .7s ease .5s; }
+.pp.named .pp-meta { opacity: 1; }
+.pp-meta > div { display: flex; justify-content: space-between; font-size: 9px;
+  border-bottom: 1px dotted #cdb987; padding-bottom: 3px; }
+.pp-meta b { color: #9a7c3c; font-weight: 800; letter-spacing: .06em; }
+.pp-meta span { color: #3a3016; font-weight: 700; }
+.pp-seal { position: absolute; bottom: 8px; right: 10px; width: 58px; opacity: 0;
+  transform: scale(2) rotate(-14deg); transition: opacity .35s ease, transform .4s cubic-bezier(.3,1.5,.5,1); }
+.pp.sealed .pp-seal { opacity: 1; transform: scale(1) rotate(-9deg); }
+.pp.sealed { animation: ppPunch .55s cubic-bezier(.2,1.4,.4,1); }
+@keyframes ppPunch { 0% { transform: scale(1);} 30% { transform: scale(1.05);} 100% { transform: scale(1);} }
+.seal-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 8px rgba(90,70,20,.3)); }
+
+/* Flaix daurat del DROP (quan s'estampa el segell) */
+.cin-flash { position: absolute; inset: 0; z-index: 15; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 46%, rgba(255,240,200,.9) 0%, rgba(240,166,58,.5) 22%, transparent 60%); }
+.cin-flash.go { animation: cinFlash .7s ease-out; }
+@keyframes cinFlash { 0% { opacity: 0; transform: scale(.6);} 12% { opacity: 1;} 100% { opacity: 0; transform: scale(1.25);} }
+
+/* 7 — Tancament */
+.cin-close { position: relative; display: grid; place-items: center; }
+.cin-close-cmp { position: absolute; width: min(84vw, 360px); opacity: .12; }
+.cin-stage[data-s="7"].on .cin-close-cmp { animation: cinNorth 2.4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes cinNorth { 0% { transform: rotate(-40deg); opacity: 0;} 100% { transform: rotate(0); opacity: .14;} }
+.cin-cover-final { position: relative; width: min(58vw, 210px); aspect-ratio: 0.8; border-radius: 14px;
+  background: linear-gradient(155deg, #24472f 0%, #18301f 60%, #12261a 100%);
+  border: 2px solid var(--amber); display: grid; place-items: center; padding: 18px;
+  box-shadow: 0 18px 44px rgba(24,48,31,.35), 0 0 0 0 rgba(240,166,58,0); }
+.cin-cover-final .pp-emboss { gap: 14px; }
+.cin-cover-final .seal-svg { width: 80px; }
+.cin-cover-final .pp-cover-t { color: var(--sun); }
+.cin-stage[data-s="7"].on .cin-cover-final { animation: cinClose 1.5s cubic-bezier(.2,.9,.3,1) both, cinGlow 2.6s ease-in-out .8s; }
+@keyframes cinClose { 0% { transform: rotateY(-38deg) scale(.86); opacity: 0;} 100% { transform: none; opacity: 1;} }
+@keyframes cinGlow { 0%,100% { box-shadow: 0 18px 44px rgba(24,48,31,.35), 0 0 0 rgba(240,166,58,0);}
+  50% { box-shadow: 0 18px 44px rgba(24,48,31,.35), 0 0 46px 4px rgba(240,166,58,.45);} }
+
+/* 8 — Pantalla final */
+.cin-final { text-align: center; display: flex; flex-direction: column; align-items: center; max-width: 440px; width: 100%; }
+.cin-final-seal { width: 66px; margin-bottom: 18px; }
+.cin-final-team { font-family: "Caveat", "Snell Roundhand", "Segoe Script", cursive; font-weight: 700;
+  font-size: clamp(29px, 8.4vw, 42px); color: var(--deep); margin-bottom: 20px; line-height: 1.1; }
+.cin-final-l1 { margin: 0; color: var(--ink); font-weight: 700; font-size: clamp(19px, 5.4vw, 24px); }
+.cin-final-l2 { margin: 6px 0 0; color: var(--cin-accent); font-weight: 800; font-size: clamp(22px, 6.4vw, 29px); letter-spacing: -.01em; }
+.cin-cta-wrap { width: 100%; max-width: 340px; margin: 30px 0 12px; }
+.cin-final-note { margin: 0; color: var(--ink-soft); font-weight: 600; font-size: 13.5px; max-width: 300px; line-height: 1.5; }
+.cin-stage[data-s="8"].on .cin-final > * { animation: cinUp 1s ease both; }
+.cin-stage[data-s="8"].on .cin-final-seal { animation: cinPop 1s cubic-bezier(.2,1.3,.4,1) both; }
+.cin-stage[data-s="8"].on .cin-final-team { animation-delay: .25s; }
+.cin-stage[data-s="8"].on .cin-final-l1 { animation-delay: .55s; }
+.cin-stage[data-s="8"].on .cin-final-l2 { animation-delay: .8s; }
+.cin-stage[data-s="8"].on .cin-cta-wrap { animation-delay: 1.15s; }
+.cin-stage[data-s="8"].on .cin-final-note { animation-delay: 1.4s; }
+@keyframes cinUp { 0% { opacity: 0; transform: translateY(14px);} 100% { opacity: 1; transform: none;} }

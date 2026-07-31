@@ -145,6 +145,178 @@ const UI = (() => {
   function toggleMute() { muted = !muted; localStorage.setItem("guild_mute", muted ? "1" : "0"); return muted; }
   function isMuted() { return muted; }
 
+  /* ---------- Ambient subtil (vent/onatge) per a la intro cinematogràfica */
+  let amb = null;
+  const ambient = {
+    start() {
+      if (muted || amb) return;
+      const a = ac(); if (!a) return;
+      try {
+        if (a.state === "suspended") a.resume();
+        // soroll marró (vent suau)
+        const buf = a.createBuffer(1, a.sampleRate * 3, a.sampleRate);
+        const d = buf.getChannelData(0); let last = 0;
+        for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+        const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
+        const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 440;
+        const g = a.createGain(); g.gain.value = 0;
+        src.connect(lp); lp.connect(g); g.connect(a.destination);
+        // moviment lent del vent (LFO sobre el tall del filtre)
+        const lfo = a.createOscillator(); lfo.frequency.value = 0.07;
+        const lfoG = a.createGain(); lfoG.gain.value = 170;
+        lfo.connect(lfoG); lfoG.connect(lp.frequency);
+        src.start(); lfo.start();
+        g.gain.linearRampToValueAtTime(0.045, a.currentTime + 3.5);
+        amb = { src, lfo, g };
+      } catch (e) {}
+    },
+    stop() {
+      if (!amb) return;
+      try {
+        const a = ac(), t = a.currentTime, node = amb;
+        node.g.gain.cancelScheduledValues(t);
+        node.g.gain.setValueAtTime(node.g.gain.value, t);
+        node.g.gain.linearRampToValueAtTime(0, t + 1.2);
+        setTimeout(() => { try { node.src.stop(); node.lfo.stop(); } catch (e) {} }, 1400);
+      } catch (e) {}
+      amb = null;
+    },
+  };
+
+  /* ---------- Banda sonora èpica original (offline, WebAudio) -----------
+     Peça orquestral sintetitzada de ~34s en Re menor, amb arc dramàtic:
+     misteri → construcció → tema heroic → clímax al segell → resolució. */
+  let scMaster = null, scNodes = [], scPlaying = false, scEnd = null;
+  const score = {
+    playing() { return scPlaying; },
+    start() {
+      if (muted || scPlaying) return;
+      const a = ac(); if (!a) return;
+      try {
+        if (a.state === "suspended") a.resume();
+        const now = a.currentTime + 0.1;
+        const master = a.createGain(); master.gain.value = 0.5;
+        let comp; try { comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = 0.004; comp.release.value = 0.25; master.connect(comp); comp.connect(a.destination); }
+        catch (e) { master.connect(a.destination); }
+        const padBus = a.createBiquadFilter(); padBus.type = "lowpass"; padBus.frequency.value = 2100; padBus.Q.value = 0.3; padBus.connect(master);
+        scMaster = master; scNodes = [];
+        const reg = n => { scNodes.push(n); return n; };
+        const adsr = (g, t0, atk, peak, dur) => {
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(peak, t0 + atk);
+          g.gain.setValueAtTime(peak, Math.max(t0 + atk, t0 + dur - Math.max(atk, 0.6)));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        };
+        const tone = (f, t0, dur, type, peak, atk, dest) => {
+          const o = reg(a.createOscillator()), g = a.createGain();
+          o.type = type; o.frequency.value = f; o.connect(g); g.connect(dest || master);
+          adsr(g, t0, atk, peak, dur); o.start(t0); o.stop(t0 + dur + 0.12);
+        };
+        const chord = (fs, t0, dur, peak) => fs.forEach((f, i) => {
+          tone(f, t0, dur, "sawtooth", peak * (i === 0 ? 0.9 : 0.6), 0.9, padBus);
+          tone(f * 1.006, t0, dur, "triangle", peak * 0.45, 0.9, padBus);
+        });
+        const bass = (f, t0, dur, peak) => tone(f, t0, dur, "sine", peak, 0.3, master);
+        const mel = (f, t0, dur, peak) => { tone(f, t0, dur, "triangle", peak, 0.08, master); tone(f * 2, t0, dur, "sine", peak * 0.25, 0.08, master); };
+        const timp = (t0, peak) => {
+          const o = reg(a.createOscillator()), g = a.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(95, t0); o.frequency.exponentialRampToValueAtTime(44, t0 + 0.2);
+          g.gain.setValueAtTime(peak, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+          o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.6);
+        };
+        const swell = (t0, dur, peak) => {
+          const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate);
+          const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const s = reg(a.createBufferSource()); s.buffer = buf;
+          const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 6000; bp.Q.value = 0.6;
+          const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          s.connect(bp); bp.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur + 0.05);
+        };
+        // Acords (Re menor): i – VI – III – VII ; V de tensió ; Re Major (picardia) triomfal
+        const Dm = [146.83, 174.61, 220], Bb = [116.54, 174.61, 233.08], F = [174.61, 220, 261.63], C = [130.81, 196, 261.63], A = [220, 277.18, 329.63], Dj = [146.83, 220, 293.66, 369.99];
+        // Intro — misteri (0–7.5)
+        chord(Dm, now, 8, 0.10); bass(73.42, now, 8, 0.18);
+        timp(now + 1.6, 0.26); timp(now + 3.6, 0.30); timp(now + 5.6, 0.34);
+        // Construcció (7.5–13.5)
+        chord(Bb, now + 7.5, 3.2, 0.12); bass(58.27, now + 7.5, 3.2, 0.20);
+        chord(F, now + 10.5, 3.2, 0.12); bass(87.31, now + 10.5, 3.2, 0.20);
+        timp(now + 9.5, 0.34); timp(now + 12, 0.38);
+        // Tema heroic (13.5–23) + melodia
+        chord(Dm, now + 13.5, 3.2, 0.14); bass(73.42, now + 13.5, 3.2, 0.24);
+        chord(Bb, now + 16.7, 3.2, 0.14); bass(58.27, now + 16.7, 3.2, 0.24);
+        chord(F, now + 19.9, 2.0, 0.15); bass(87.31, now + 19.9, 2.0, 0.26);
+        chord(C, now + 21.9, 1.6, 0.15); bass(65.41, now + 21.9, 1.6, 0.26);
+        mel(440, now + 13.8, 1.4, 0.12); mel(587.33, now + 15.2, 1.4, 0.12);
+        mel(523.25, now + 16.9, 1.2, 0.11); mel(440, now + 18.1, 1.0, 0.10);
+        mel(349.23, now + 19.9, 1.0, 0.11); mel(440, now + 20.9, 1.0, 0.11);
+        for (let i = 0; i < 6; i++) timp(now + 20.4 + i * 0.42, 0.20 + i * 0.03);
+        // Clímax (~23s, el segell)
+        swell(now + 22.2, 1.4, 0.16); timp(now + 23.0, 0.6);
+        chord(A, now + 23.0, 2.2, 0.18); bass(55, now + 23.0, 2.2, 0.30);
+        mel(880, now + 23.1, 1.8, 0.14); mel(659.25, now + 23.1, 1.8, 0.10);
+        // Resolució majestuosa (25–34)
+        chord(Dj, now + 25.2, 5.0, 0.17); bass(73.42, now + 25.2, 5.0, 0.28); timp(now + 25.2, 0.48);
+        mel(587.33, now + 25.4, 2.2, 0.13); mel(440, now + 27.6, 2.0, 0.12);
+        chord(Dj, now + 30.2, 4.6, 0.15); bass(73.42, now + 30.2, 4.8, 0.24);
+        mel(880, now + 30.4, 3.0, 0.12); swell(now + 30.0, 1.0, 0.10);
+        scPlaying = true;
+        scEnd = setTimeout(() => { scPlaying = false; }, 35500);
+      } catch (e) {}
+    },
+    stop() {
+      if (!scMaster) { scPlaying = false; return; }
+      try {
+        const a = ac(), t = a.currentTime, m = scMaster, nodes = scNodes;
+        m.gain.cancelScheduledValues(t); m.gain.setValueAtTime(m.gain.value, t); m.gain.linearRampToValueAtTime(0.0001, t + 0.6);
+        setTimeout(() => { nodes.forEach(n => { try { n.stop(); } catch (e) {} }); }, 700);
+      } catch (e) {}
+      if (scEnd) clearTimeout(scEnd);
+      scMaster = null; scNodes = []; scPlaying = false;
+    },
+  };
+
+  /* ---------- Pista de música (MP3 lliure de drets) ---------------------- */
+  let trackEl = null, trackFade = null;
+  function fadeAudio(el, to, secs, done) {
+    if (trackFade) { clearInterval(trackFade); trackFade = null; }
+    const from = el.volume, steps = Math.max(1, Math.round(secs * 30)), dv = (to - from) / steps;
+    let i = 0;
+    trackFade = setInterval(() => {
+      i++; el.volume = Math.min(1, Math.max(0, from + dv * i));
+      if (i >= steps) { clearInterval(trackFade); trackFade = null; el.volume = Math.min(1, Math.max(0, to)); if (done) done(); }
+    }, 1000 / 30);
+  }
+  const track = {
+    vol: 0.85,
+    // Clip ja retallat (comença al segon 75 del tema original) → es reprodueix
+    // des de 0; el "drop" cau al segon 24 del clip, quan s'estampa el segell.
+    preload() { if (!trackEl) { trackEl = new Audio("audio/adventures-begin.m4a"); trackEl.preload = "auto"; try { trackEl.load(); } catch (e) {} } return trackEl; },
+    playing() { return !!trackEl && !trackEl.paused; },
+    // onPlay() es crida quan la reproducció comença DE VERITAT (així qui truca
+    // pot ancorar-hi la línia de temps i mantenir imatge i música sincronitzades).
+    start(offset, onPlay) {
+      if (muted) return;
+      const a = this.preload(), self = this, target = offset || 0;
+      let fired = false;
+      const fire = () => { if (fired) return; fired = true; if (onPlay) onPlay(); };
+      const go = () => {
+        if (target) { try { a.currentTime = target; } catch (e) {} }
+        a.volume = 0;
+        const started = () => { fire(); fadeAudio(a, self.vol, 0.8); };
+        const p = a.play();
+        if (p && p.then) p.then(started).catch(() => fire());
+        else a.addEventListener("playing", started, { once: true });
+      };
+      if (a.readyState >= 2 || !target) go();
+      else a.addEventListener("canplay", go, { once: true });
+    },
+    stop(fade) {
+      if (!trackEl) return;
+      const a = trackEl;
+      fadeAudio(a, 0, fade == null ? 0.6 : fade, () => { try { a.pause(); a.currentTime = 0; } catch (e) {} });
+    },
+  };
+
   /* ---------- Confeti ---------------------------------------------------- */
   function confetti(strong = false) {
     const c = document.createElement("div"); c.className = "confetti";
@@ -204,5 +376,5 @@ const UI = (() => {
   if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {} }
 
   /* ---------- Mapa il·lustrat de la ruta (SVG land + pins HTML) --------- */
-  return { icon, mascot, avatar, ring, sound, confetti, toast, modal, toggleMute, isMuted, speak };
+  return { icon, mascot, avatar, ring, sound, ambient, score, track, confetti, toast, modal, toggleMute, isMuted, speak };
 })();
