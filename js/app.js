@@ -390,6 +390,7 @@ const App = (() => {
         </div>
         ${w ? `<div class="today-wxcond">${w.emoji} ${esc(w.cond)}</div>` : ""}
         <ul class="today-plan">${day.plan.slice(0, 4).map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+        ${day.stay ? `<div class="today-stay">🛏️ Nit a: ${esc(day.stay)}</div>` : ""}
         <div class="today-go">Veure el dia sencer ${UI.icon("arrow", 16)}</div>
       </a>`;
   }
@@ -526,6 +527,7 @@ const App = (() => {
             <div class="ag-day">
               <div class="ag-head"><span class="ag-num">Dia ${d.day}</span><span class="ag-date">${esc(d.date)}</span></div>
               <ul class="ag-list">${d.plan.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+              ${d.stay ? `<div class="ag-stay">🛏️ Nit a: <b>${esc(d.stay)}</b></div>` : ""}
             </div>`).join("")}
         </div>
 
@@ -695,10 +697,17 @@ const App = (() => {
       }).join("")}
     </div>`;
   }
+  const GF_LABEL = { safe: "Sense gluten", care: "Pregunta-ho", avoid: "Amb gluten" };
+  const GF_ICON = { safe: "✓", care: "⚠", avoid: "✕" };
+  function gfBadge(f) {
+    if (!f.gf) return "";
+    return `<span class="gfpill gf-${f.gf}">${GF_ICON[f.gf] || ""} ${GF_LABEL[f.gf] || ""}</span>${f.gfnote ? `<span class="gfnote">${esc(f.gfnote)}</span>` : ""}`;
+  }
   function viewFoodInner() {
     const cats = GUILD.foodCategories;
     const list = GUILD.foods.filter(f => f.cat === foodCat);
     return `
+      <div class="gf-advice"><b>🌾 Sense gluten:</b> el que porti «mee» (blat), salsa de soja o d'ostres en sol portar. Els plats d'arròs i llenties del sud de l'Índia solen ser segurs. Confirmeu-ho sempre amb el cambrer.</div>
       <div class="food-tabs">
         ${cats.map(c => `<button class="ftab ${foodCat === c.id ? "on" : ""}" onclick="App.setFoodCat('${c.id}')">${UI.icon(c.icon, 16)} ${esc(c.name)}</button>`).join("")}
       </div>
@@ -712,7 +721,7 @@ const App = (() => {
       <div class="fcard ${tasted ? "on" : ""}">
         <div class="fcard-head" onclick="App.tasteFood('${f.id}')">
           <div class="fcard-emoji">${f.emoji}</div>
-          <div class="fcard-info"><b>${esc(f.name)} ${tasted ? "✓" : ""}</b><span>📍 ${esc(f.city)}</span><em>${esc(f.curiosity)}</em></div>
+          <div class="fcard-info"><b>${esc(f.name)} ${tasted ? "✓" : ""}</b><span>📍 ${esc(f.city)}</span><em>${esc(f.curiosity)}</em>${gfBadge(f)}</div>
           <div class="fcard-toggle ${tasted ? "on" : ""}">${tasted ? UI.icon("check", 18) : UI.icon("plus", 18)}</div>
         </div>
         ${tasted ? `<div class="fcard-rate">

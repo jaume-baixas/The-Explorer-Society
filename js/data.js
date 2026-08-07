@@ -54,14 +54,14 @@ const GUILD = {
         "El camell pot tancar els narius per no empassar sorra i aguantar dies sense beure.",
       ],
       agenda: [
-        { day: 1, date: "Dl 17 ago", plan: [
+        { day: 1, date: "Dl 17 ago", stay: "Embassy Suites by Hilton, Doha Old Town", plan: [
           "Aterratge a Doha a les 16:15 i check-in a l'hotel",
           "Souq Waqif: mercat tradicional i la Golden Thumb (dit d'or)",
           "Passeig del Corniche fins al Pearl Monument",
           "Skyline des del Museu d'Art Islàmic i l'Old Doha Port",
           "Nit a l'hotel amb piscina",
         ]},
-        { day: 2, date: "Dt 18 ago", plan: [
+        { day: 2, date: "Dt 18 ago", stay: "Vol nocturn cap a Kuala Lumpur", plan: [
           "Matí al Villaggio Mall (canals com Venècia) i l'Aspire Tower",
           "Estona de piscina abans de la calor",
           "Cap a l'aeroport a les 15:30 · vol cap a Kuala Lumpur a les 19:15",
@@ -106,7 +106,7 @@ const GUILD = {
         "El durian, la «fruita rei», està prohibit en molts hotels i al transport per la seva pudor.",
       ],
       agenda: [
-        { day: 3, date: "Dc 19 ago", plan: [
+        { day: 3, date: "Dc 19 ago", stay: "Tune Hotel KLIA2 (prop de l'aeroport)", plan: [
           "Arribada a KL a les 7:50",
           "Mesquita Putra (la de la cúpula rosa) i Thean Hou Temple",
           "Dinar al barri de Kwai Chai Hong (carreró de murals)",
@@ -152,14 +152,14 @@ const GUILD = {
         "La selva és tan espessa que sota els arbres fa gairebé fosc fins i tot al migdia.",
       ],
       agenda: [
-        { day: 4, date: "Dj 20 ago", plan: [
+        { day: 4, date: "Dj 20 ago", stay: "The Last Frontier, riu Kinabatangan", plan: [
           "Vol de matinada KL → Sandakan (6:15 → 9:15)",
           "Sepilok: menjada dels orangutans (9:30 i 10:00)",
           "Bornean Sun Bear Centre (els óssos més petits del món)",
           "Trasllat a la reserva del riu Kinabatangan",
           "Primer creuer pel riu a la tarda-vespre",
         ]},
-        { day: 5, date: "Dv 21 ago", plan: [
+        { day: 5, date: "Dv 21 ago", stay: "The Last Frontier, riu Kinabatangan", plan: [
           "Creuer pel riu al matí: a caçar els Big Five (amb la càmera!)",
           "Ruta per la selva amb el guia de l'hotel",
           "Segon creuer al capvespre",
@@ -201,13 +201,13 @@ const GUILD = {
         "Netejar tots els vidres de les Torres Petronas costa setmanes de feina d'escaladors.",
       ],
       agenda: [
-        { day: 6, date: "Ds 22 ago", plan: [
+        { day: 6, date: "Ds 22 ago", stay: "Ceylonz Suites KLCC", plan: [
           "Tornada de Borneo a KL (vol 12:50 → 15:35)",
           "Bany a la piscina infinita de l'hotel",
           "Berjaya Times Square (parc d'atraccions cobert)",
           "Passeig per Bukit Bintang i mercat nocturn de Jalan Alor",
         ]},
-        { day: 7, date: "Dg 23 ago", plan: [
+        { day: 7, date: "Dg 23 ago", stay: "Ceylonz Suites KLCC", plan: [
           "Batu Caves a primera hora (272 graons de colors)",
           "Mesquita blava (Masjid Wilayah) amb visita guiada",
           "Forest Eco Park: pont entre les capçades dels arbres",
@@ -248,7 +248,7 @@ const GUILD = {
         "Fa tanta fresca que de nit pots necessitar jaqueta... enmig del tròpic!",
       ],
       agenda: [
-        { day: 8, date: "Dl 24 ago", plan: [
+        { day: 8, date: "Dl 24 ago", stay: "Bricks Guesthouse, Tanah Rata", plan: [
           "Bus de KL a les muntanyes (8:15 → 13:02)",
           "Tour de tarda: Mossy Forest (bosc de molsa)",
           "Visita a una plantació de te i tast a la cafeteria",
@@ -293,7 +293,7 @@ const GUILD = {
         "A Ipoh hi ha un mural famós amb nens de tot el món saltant a corda.",
       ],
       agenda: [
-        { day: 9, date: "Dt 25 ago", plan: [
+        { day: 9, date: "Dt 25 ago", stay: "Bang Long Boutique Hotel, Ipoh", plan: [
           "Bus de Cameron a Ipoh (9:00 → 10:13)",
           "Perak Tong: temple amb un Buda gegant i 450 graons",
           "Ruta pels temples de les coves (Ling Sen Tong, Sam Poh Tong...)",
@@ -339,14 +339,14 @@ const GUILD = {
         "Al centre conviuen mesquites, temples xinesos, temples hindús i esglésies: totes de religions diferents, al mateix barri.",
       ],
       agenda: [
-        { day: 10, date: "Dc 26 ago", plan: [
+        { day: 10, date: "Dc 26 ago", stay: "Melmond Maison Heritage, George Town", plan: [
           "Tren i ferri fins a l'illa de Penang",
           "Barri xinès: Love Lane, cases dels clans (Khoo Kongsi)",
           "Cacera de street art pels carrers del casc antic",
           "Fort Cornwallis i barri pesquer de Chew Jetty",
           "Vespre a Armenian Street",
         ]},
-        { day: 11, date: "Dj 27 ago", plan: [
+        { day: 11, date: "Dj 27 ago", stay: "Bus nocturn cap a Kuala Besut", plan: [
           "Kek Lok Si: el temple budista més gran de Malàisia",
           "Penang Hill amb funicular i passarel·les de The Habitat",
           "Últim menjar a Georgetown",
@@ -394,18 +394,18 @@ const GUILD = {
         "«Besar» vol dir gran i «Kecil» petit: són les dues illes Perhentian.",
       ],
       agenda: [
-        { day: 12, date: "Dv 28 ago", plan: [
+        { day: 12, date: "Dv 28 ago", stay: "The Barat Perhentian (illa Besar)", plan: [
           "Ferri de matí fins a Pulau Perhentian Besar",
           "Check-in a l'hotel i primera platja",
           "Ruta d'snorkel: Turtle Beach, Turtle Point, Shark Point",
           "Tarda de relax i bany",
         ]},
-        { day: 13, date: "Ds 29 ago", plan: [
+        { day: 13, date: "Ds 29 ago", stay: "The Barat Perhentian (illa Besar)", plan: [
           "Senders per la selva de l'illa (Coral Beach, Teluk Keke...)",
           "Descoberta de cales amagades",
           "Més snorkel i platja",
         ]},
-        { day: 14, date: "Dg 30 ago", plan: [
+        { day: 14, date: "Dg 30 ago", stay: "Vol nocturn cap a Singapur", plan: [
           "Última platja i lancha de tornada a Kuala Besut",
           "Trasllat a Kota Bharu i vol cap a Singapur (21:55)",
         ]},
@@ -447,10 +447,10 @@ const GUILD = {
         "Està tan a prop de l'equador que fa calor tot l'any i el dia dura sempre unes 12 hores.",
       ],
       agenda: [
-        { day: 14, date: "Dg 30 ago (nit)", plan: [
+        { day: 14, date: "Dg 30 ago (nit)", stay: "Wink@ Jalan Besar, Singapur", plan: [
           "Arribada a Singapur a les 23:15 i cap a l'hotel",
         ]},
-        { day: 15, date: "Dl 31 ago", plan: [
+        { day: 15, date: "Dl 31 ago", stay: "Vol nocturn cap a Munic", plan: [
           "Murals de Haji Lane i Mesquita del Sultan",
           "Chinatown: temple del Buda de la dent i Sri Mariamman",
           "Merlion Park i Marina Bay Sands",
@@ -498,23 +498,23 @@ const GUILD = {
     { id: "ingredients", name: "Ingredients", icon: "spice" },
   ],
   foods: [
-    { id: "nasi", cat: "plats", name: "Nasi Lemak", emoji: "🍚", city: "Malàisia", curiosity: "El plat nacional: arròs amb llet de coco, sambal picant, cacauets i ou." },
-    { id: "kway", cat: "plats", name: "Char Kway Teow", emoji: "🍜", city: "Malàisia", curiosity: "Fideus plans d'arròs saltats a foc molt fort. El toc de fum es diu «wok hei»." },
-    { id: "roti", cat: "plats", name: "Roti Canai", emoji: "🫓", city: "Malàisia", curiosity: "Pa pla que el cuiner fa volar per l'aire per estirar-lo finíssim." },
-    { id: "satay", cat: "plats", name: "Satay", emoji: "🍢", city: "Malàisia", curiosity: "Broquetes a la brasa amb salsa de cacauet. Un clàssic del menjar de carrer." },
-    { id: "panmee", cat: "plats", name: "Pan Mee", emoji: "🍲", city: "Kuala Lumpur", curiosity: "Fideus de blat en sopa amb bolets i carn. Els grocs són grocs per l'ou." },
-    { id: "tauge", cat: "plats", name: "Tauge Ayam", emoji: "🍗", city: "Ipoh", curiosity: "Pollastre bullit amb brots de soja i salsa de soja. El plat estrella d'Ipoh." },
-    { id: "steamboat", cat: "plats", name: "Steamboat", emoji: "🍲", city: "Cameron", curiosity: "Un «hot pot»: una olla que bull al mig de la taula on cous tu mateix la carn i les verdures." },
-    { id: "kaya", cat: "dolcos", name: "Kaya Toast", emoji: "🍞", city: "Malàisia/Singapur", curiosity: "Torrada amb melmelada de coco i mantega. Es mulla en ou tou." },
-    { id: "cendol", cat: "dolcos", name: "Cendol", emoji: "🍧", city: "Malàisia", curiosity: "Gel picat amb llet de coco i «cucs» verds de gelatina de pandan." },
-    { id: "mango", cat: "dolcos", name: "Mango sticky rice", emoji: "🥭", city: "Sud-est asiàtic", curiosity: "Arròs enganxós dolç amb llet de coco i mango fresc." },
-    { id: "teh", cat: "begudes", name: "Teh Tarik", emoji: "🥛", city: "Malàisia", curiosity: "Te amb llet «estirat» d'un got a un altre des de dalt, com un malabarista." },
-    { id: "white", cat: "begudes", name: "White Coffee", emoji: "☕", city: "Ipoh", curiosity: "Cafè torrat amb margarina, cremós i dolç amb llet condensada." },
-    { id: "boh", cat: "begudes", name: "Te BOH", emoji: "🍵", city: "Cameron", curiosity: "El te que es cull a les plantacions de Cameron Highlands, acabat de fer." },
-    { id: "durian", cat: "fruites", name: "Durian", emoji: "🍈", city: "Sud-est asiàtic", curiosity: "La «fruita rei». Fa tanta pudor que està prohibida al metro de Singapur!" },
-    { id: "rambutan", cat: "fruites", name: "Rambutan", emoji: "🔴", city: "Malàisia", curiosity: "Fruita peluda per fora i dolça per dins. «Rambut» vol dir pèl." },
-    { id: "sambal", cat: "ingredients", name: "Sambal", emoji: "🌶️", city: "Malàisia", curiosity: "Salsa picant de xili que acompanya gairebé tots els plats. Compte!" },
-    { id: "coco", cat: "ingredients", name: "Llet de coco", emoji: "🥥", city: "Malàisia", curiosity: "La base cremosa de molts plats i postres del sud-est asiàtic." },
+    { id: "nasi", cat: "plats", name: "Nasi Lemak", emoji: "🍚", city: "Malàisia", curiosity: "El plat nacional: arròs amb llet de coco, sambal picant, cacauets i ou.", gf: "safe", gfnote: "Arròs i coco; vigila només les salses que l'acompanyen." },
+    { id: "kway", cat: "plats", name: "Char Kway Teow", emoji: "🍜", city: "Malàisia", curiosity: "Fideus plans d'arròs saltats a foc molt fort. El toc de fum es diu «wok hei».", gf: "avoid", gfnote: "Se salta amb salsa de soja (blat)." },
+    { id: "roti", cat: "plats", name: "Roti Canai", emoji: "🫓", city: "Malàisia", curiosity: "Pa pla que el cuiner fa volar per l'aire per estirar-lo finíssim.", gf: "avoid", gfnote: "És pa de blat." },
+    { id: "satay", cat: "plats", name: "Satay", emoji: "🍢", city: "Malàisia", curiosity: "Broquetes a la brasa amb salsa de cacauet. Un clàssic del menjar de carrer.", gf: "care", gfnote: "La salsa de cacauet sol ser segura, però de vegades marinen la carn amb soja." },
+    { id: "panmee", cat: "plats", name: "Pan Mee", emoji: "🍲", city: "Kuala Lumpur", curiosity: "Fideus de blat en sopa amb bolets i carn. Els grocs són grocs per l'ou.", gf: "avoid", gfnote: "Els fideus són de blat." },
+    { id: "tauge", cat: "plats", name: "Tauge Ayam", emoji: "🍗", city: "Ipoh", curiosity: "Pollastre bullit amb brots de soja i salsa de soja. El plat estrella d'Ipoh.", gf: "care", gfnote: "El pollastre és segur; el condiment sol portar salsa de soja." },
+    { id: "steamboat", cat: "plats", name: "Steamboat", emoji: "🍲", city: "Cameron", curiosity: "Un «hot pot»: una olla que bull al mig de la taula on cous tu mateix la carn i les verdures.", gf: "care", gfnote: "Els brous i les salses per sucar solen portar gluten." },
+    { id: "kaya", cat: "dolcos", name: "Kaya Toast", emoji: "🍞", city: "Malàisia/Singapur", curiosity: "Torrada amb melmelada de coco i mantega. Es mulla en ou tou.", gf: "avoid", gfnote: "La torrada és pa de blat (la melmelada kaya sí que és segura)." },
+    { id: "cendol", cat: "dolcos", name: "Cendol", emoji: "🍧", city: "Malàisia", curiosity: "Gel picat amb llet de coco i «cucs» verds de gelatina de pandan.", gf: "safe", gfnote: "Gelatina de farina d'arròs i llet de coco." },
+    { id: "mango", cat: "dolcos", name: "Mango sticky rice", emoji: "🥭", city: "Sud-est asiàtic", curiosity: "Arròs enganxós dolç amb llet de coco i mango fresc.", gf: "safe", gfnote: "L'arròs enganxós, tot i el nom, no porta gluten." },
+    { id: "teh", cat: "begudes", name: "Teh Tarik", emoji: "🥛", city: "Malàisia", curiosity: "Te amb llet «estirat» d'un got a un altre des de dalt, com un malabarista.", gf: "safe" },
+    { id: "white", cat: "begudes", name: "White Coffee", emoji: "☕", city: "Ipoh", curiosity: "Cafè torrat amb margarina, cremós i dolç amb llet condensada.", gf: "safe" },
+    { id: "boh", cat: "begudes", name: "Te BOH", emoji: "🍵", city: "Cameron", curiosity: "El te que es cull a les plantacions de Cameron Highlands, acabat de fer.", gf: "safe" },
+    { id: "durian", cat: "fruites", name: "Durian", emoji: "🍈", city: "Sud-est asiàtic", curiosity: "La «fruita rei». Fa tanta pudor que està prohibida al metro de Singapur!", gf: "safe" },
+    { id: "rambutan", cat: "fruites", name: "Rambutan", emoji: "🔴", city: "Malàisia", curiosity: "Fruita peluda per fora i dolça per dins. «Rambut» vol dir pèl.", gf: "safe" },
+    { id: "sambal", cat: "ingredients", name: "Sambal", emoji: "🌶️", city: "Malàisia", curiosity: "Salsa picant de xili que acompanya gairebé tots els plats. Compte!", gf: "care", gfnote: "Normalment segur, però confirma que no hi hagi salsa de soja." },
+    { id: "coco", cat: "ingredients", name: "Llet de coco", emoji: "🥥", city: "Malàisia", curiosity: "La base cremosa de molts plats i postres del sud-est asiàtic.", gf: "safe" },
   ],
 
   /* COL·LECCIÓ D'ANIMALS */
