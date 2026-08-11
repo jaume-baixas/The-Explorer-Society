@@ -394,6 +394,40 @@ const App = (() => {
         <div class="today-go">Veure el dia sencer ${UI.icon("arrow", 16)}</div>
       </a>`;
   }
+  /* ===================== BRIEFING (àudio de missió) ===================== */
+  let brAudio = null, brCur = null, brKey = null;
+  function brFmt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function brTick() {
+    if (!brAudio || !brKey) return;
+    const fill = $("br-fill-" + brKey), time = $("br-time-" + brKey);
+    if (fill) fill.style.width = (brAudio.duration ? brAudio.currentTime / brAudio.duration * 100 : 0) + "%";
+    if (time) time.textContent = brFmt((brAudio.duration || 0) - brAudio.currentTime);
+  }
+  function brSync() {
+    document.querySelectorAll(".brief-ic").forEach(e => e.innerHTML = UI.icon("play", 20));
+    document.querySelectorAll(".brief").forEach(e => e.classList.remove("playing"));
+    if (brAudio && brKey && !brAudio.paused) {
+      const ic = $("br-ic-" + brKey); if (ic) ic.innerHTML = UI.icon("pause", 20);
+      $("br-" + brKey)?.classList.add("playing");
+    }
+    brTick();
+  }
+  function briefingCard(key, src, title, subtitle) {
+    return `
+      <div class="brief" id="br-${key}">
+        <button class="brief-play" onclick="App.briefing('${src}','${key}')" aria-label="Reprodueix el briefing">
+          <span class="brief-ic" id="br-ic-${key}">${UI.icon("play", 20)}</span>
+        </button>
+        <div class="brief-info">
+          <div class="brief-kicker">${UI.icon("sound", 12)} Briefing de missió</div>
+          <b>${esc(title)}</b>
+          <span>${esc(subtitle)}</span>
+          <div class="brief-bar"><i id="br-fill-${key}"></i></div>
+        </div>
+        <span class="brief-time" id="br-time-${key}"></span>
+      </div>`;
+  }
+
   function viewHome() {
     const r = Store.rank(), st = Store.stats(), dleft = daysUntil();
     const here = Store.currentCityId(); const hereCity = here ? Store.cityById(here) : null;
@@ -421,6 +455,7 @@ const App = (() => {
       </div>
 
       <div class="pad">
+        ${briefingCard("intro", "audio/briefings/00-intro.mp3", "Benvinguts a la Society", "Les claus de Malàisia i els objectius · 3 min")}
         ${dayCard}
         ${t ? (() => { const k = t.city.id + "_d" + t.day; const done = Store.card(k) && Store.card(k).moment;
           return `<button class="today-moment ${done ? "done" : ""}" onclick="App.openMoment('${k}')">${UI.icon("heart", 18)} ${done ? "Moment d'avui guardat" : "Guardar el moment d'avui"}</button>`; })() : ""}
@@ -504,14 +539,19 @@ const App = (() => {
     return `
       ${topbar(c.name, lastList)}
       <div class="city-hero" style="--c:${c.color}">
-        ${here ? `<div class="ch-here">${UI.icon("compass",14)} ARA SOU AQUÍ</div>` : ""}
-        <div class="ch-flag">${c.flag}</div>
-        <div class="ch-name">${esc(c.name)}</div>
-        <div class="ch-tag">${esc(c.tagline)} · ${esc(c.dates)}</div>
-        <p class="ch-intro">${esc(c.intro)}</p>
+        ${here ? `<div class="ch-here">${UI.icon("compass",13)} ARA SOU AQUÍ</div>` : ""}
+        <div class="ch-row">
+          <span class="ch-flag">${c.flag}</span>
+          <div class="ch-head">
+            <div class="ch-name">${esc(c.name)}</div>
+            <div class="ch-tag">${esc(c.tagline)} · ${esc(c.dates)}</div>
+          </div>
+        </div>
         <div class="ch-prog">${bar(cp.pct, "light")}<span>${cp.done}/${cp.total}</span></div>
       </div>
       <div class="pad">
+        ${c.intro ? `<p class="city-intro">${esc(c.intro)}</p>` : ""}
+        ${c.briefing ? briefingCard(c.id, c.briefing, c.name, "El briefing d'aquesta etapa · àudio") : ""}
         <div class="relic ${unlocked ? "on" : ""}" style="--c:${c.color}">
           <div class="relic-ic">${unlocked ? UI.icon(c.relic.icon, 28) : UI.icon("lock", 24)}</div>
           <div class="relic-body">
@@ -577,7 +617,7 @@ const App = (() => {
   }
 
   /* ===================== MISSIÓ ===================== */
-  let quizPick = null, lastMission = null;
+  let quizPick = null, quizWrong = [], lastMission = null;
   function viewMission(id) {
     const m = Store.allMissions().find(x => x.id === id); if (!m) return viewHome();
     const c = Store.cityById(m.cityId);
@@ -591,11 +631,16 @@ const App = (() => {
         <div class="q-question">${esc(q.q)}</div>
         <div class="q-opts">
           ${q.options.map((op, k) => {
-            let cls = ""; if (quizPick !== null) { if (k === q.answer) cls = "correct"; else if (k === quizPick) cls = "wrong"; else cls = "dim"; }
-            return `<button class="q-opt ${cls}" ${quizPick !== null ? "disabled" : ""} onclick="App.quizPick('${m.id}',${k})">${esc(op)}</button>`;
+            let cls = "";
+            if (quizPick !== null) cls = k === q.answer ? "correct" : "dim";
+            else if (quizWrong.includes(k)) cls = "wrong";
+            const dis = quizPick !== null || quizWrong.includes(k);
+            return `<button class="q-opt ${cls}" ${dis ? "disabled" : ""} onclick="App.quizPick('${m.id}',${k})">${esc(op)}</button>`;
           }).join("")}
         </div>
-        ${quizPick !== null ? `<div class="q-exp ${quizPick === q.answer ? "ok" : "no"}">${quizPick === q.answer ? "Correcte. " : "Gairebé. "}${esc(q.exp)}</div>` : ""}`;
+        ${quizPick !== null
+          ? `<div class="q-exp ok">Correcte! ${esc(q.exp)}</div>`
+          : (quizWrong.length ? `<div class="q-exp no">Ups, aquesta no. Torna-ho a provar! 💪</div>` : "")}`;
     } else if (m.word) {
       body = `
         <div class="word-card" style="--c:${col}">
@@ -976,10 +1021,10 @@ const App = (() => {
     finish(id) { const res = Store.complete(id); if (res) celebrate(res); rerender(); },
     undo(id) { Store.uncomplete(id); UI.sound.tap(); rerender(); },
     quizPick(id, k) {
-      if (quizPick !== null) return;
-      const m = Store.allMissions().find(x => x.id === id); quizPick = k;
-      if (k === m.quiz.answer) { const res = Store.complete(id); rerender(); setTimeout(() => { if (res) celebrate(res); }, 600); }
-      else { UI.sound.wrong(); rerender(); }
+      if (quizPick !== null || quizWrong.includes(k)) return;
+      const m = Store.allMissions().find(x => x.id === id);
+      if (k === m.quiz.answer) { quizPick = k; const res = Store.complete(id); rerender(); setTimeout(() => { if (res) celebrate(res); }, 600); }
+      else { quizWrong.push(k); UI.sound.wrong(); rerender(); }
     },
     saveReflect(id) { const v = ($("reflectBox") || {}).value || ""; const was = Store.missionDone(id); const res = Store.saveReflection(id, v); if (!was && res) celebrate(res); else UI.toast("Desat"); rerender(); },
     tasteFood(id) { const on = Store.tasteFood(id); if (on) { UI.confetti(); UI.sound.complete(); UI.toast("Tastat · +10 XP"); } rerender(); },
@@ -992,6 +1037,24 @@ const App = (() => {
     setCollec(t) { collecTab = t; UI.sound.tap(); if (location.hash.indexOf("/collec") >= 0) history.replaceState(null, "", "#/collec/" + t); rerender(); },
     setFoodCat(c) { foodCat = c; UI.sound.tap(); rerender(); },
     toggleSound() { UI.toggleMute(); if (!UI.isMuted()) UI.sound.tap(); rerender(); },
+    briefing(src, key) {
+      if (!brAudio) {
+        brAudio = new Audio();
+        brAudio.addEventListener("timeupdate", brTick);
+        brAudio.addEventListener("play", brSync);
+        brAudio.addEventListener("pause", brSync);
+        brAudio.addEventListener("ended", brSync);
+      }
+      try { UI.track && UI.track.stop && UI.track.stop(0.3); } catch (e) {}
+      if (brCur === src) {
+        if (brAudio.paused) brAudio.play().catch(() => {}); else brAudio.pause();
+      } else {
+        brCur = src; brKey = key; brAudio.src = src;
+        try { brAudio.currentTime = 0; } catch (e) {}
+        brAudio.play().catch(() => {});
+      }
+      brSync();
+    },
     resetAll() { UI.modal(`<div class="cel"><div class="cel-title">Reiniciar el progrés?</div><p style="text-align:center;color:#6b7280;margin:10px 0 18px">S'esborrarà tot el progrés de l'equip. No es pot desfer.</p><button class="btn" onclick="App.resetConfirm()">Sí, reiniciar</button><button class="btn btn-ghost" data-close>Cancel·lar</button></div>`); },
     resetConfirm() { Store.resetAll(); document.querySelector(".modal-wrap")?.remove(); UI.toast("Progrés reiniciat"); location.hash = "#/"; rerender(); },
   };
@@ -1020,7 +1083,7 @@ const App = (() => {
       case "": html = viewHome(); tab = "#/"; break;
       case "ruta": html = viewRuta(); tab = "#/ruta"; break;
       case "city": html = viewCity(arg); tab = "#/ruta"; break;
-      case "mission": if (lastMission !== arg) { quizPick = null; lastMission = arg; } html = viewMission(arg); tab = "#/ruta"; break;
+      case "mission": if (lastMission !== arg) { quizPick = null; quizWrong = []; lastMission = arg; } html = viewMission(arg); tab = "#/ruta"; break;
       case "passport": html = viewPassport(); tab = "#/passport"; break;
       case "collec": html = viewCollec(arg); tab = "#/collec"; break;
       case "records": html = viewRecords(); tab = "#/passport"; break;
@@ -1030,6 +1093,7 @@ const App = (() => {
     view.innerHTML = html;
     nav.innerHTML = tabbar(tab);
     window.scrollTo(0, 0);
+    brSync();
   }
   function rerender() { const y = window.scrollY; render(); window.scrollTo(0, y); }
 

@@ -39,6 +39,7 @@ const GUILD = {
   cities: [
     {
       id: "doha", name: "Doha", country: "Qatar", flag: "🇶🇦", color: "#d99a3f",
+      briefing: "audio/briefings/doha.m4a",
       order: 1, mapX: 9, mapY: 26, dates: "17–18 ago", tagline: "La perla del desert",
       relic: { name: "La Perla d'Or", icon: "pearl", desc: "Abans del petroli, Qatar vivia de pescar perles al fons del mar." },
       intro: "Primera escala: el golf Pèrsic, on el desert toca el mar i els gratacels brillen com miralls.",
@@ -95,6 +96,7 @@ const GUILD = {
     },
     {
       id: "kl", name: "Kuala Lumpur", country: "Malàisia", flag: "🇲🇾", color: "#6f9b2e",
+      briefing: "audio/briefings/kl.m4a",
       order: 2, mapX: 45, mapY: 58, dates: "19 ago", tagline: "L'arribada a la capital",
       relic: { name: "L'Estel de la Independència", icon: "star", desc: "«Merdeka» vol dir independència: Malàisia va deixar de ser colònia britànica el 1957." },
       intro: "Primera parada a Malàisia: temples de tres religions, murals i el barri antic de la ciutat.",
@@ -137,6 +139,7 @@ const GUILD = {
     },
     {
       id: "borneo", name: "Borneo", country: "Malàisia", flag: "🇲🇾", color: "#2fae5f",
+      briefing: "audio/briefings/borneo.m4a",
       order: 3, mapX: 86, mapY: 44, dates: "20–21 ago", tagline: "La selva més antiga del món",
       relic: { name: "El Cor de la Selva", icon: "leaf", desc: "La selva de Borneo té 130 milions d'anys: més antiga que l'Amazònia." },
       intro: "Una jungla viva plena d'orangutans, elefants pigmeus i ocells increïbles.",
@@ -190,6 +193,7 @@ const GUILD = {
     },
     {
       id: "kl2", name: "Kuala Lumpur", country: "Malàisia", flag: "🇲🇾", color: "#6f9b2e",
+      briefing: "audio/briefings/kl2.m4a",
       order: 4, mapX: 45, mapY: 58, dates: "22–23 ago", tagline: "Tornada: coves i gratacels",
       relic: { name: "L'Escala de Colors", icon: "mountain", desc: "Els 272 graons de colors de Batu Caves pugen fins a un temple hindú amagat dins la muntanya." },
       intro: "De tornada de la selva de Borneo: Batu Caves, la selva dins la ciutat i les Torres Petronas de nit.",
@@ -232,6 +236,7 @@ const GUILD = {
     },
     {
       id: "cameron", name: "Cameron Highlands", country: "Malàisia", flag: "🇲🇾", color: "#5aa84a",
+      briefing: "audio/briefings/cameron.m4a",
       order: 5, mapX: 47, mapY: 40, dates: "24 ago", tagline: "Les muntanyes verdes del te",
       relic: { name: "La Fulla de Núvol", icon: "leaf", desc: "El Mossy Forest és un «bosc de núvols»: la boira constant el cobreix de molsa." },
       intro: "Pugem a la muntanya, on fa fresca i tot són vessants infinits de te verd.",
@@ -276,6 +281,7 @@ const GUILD = {
     },
     {
       id: "ipoh", name: "Ipoh", country: "Malàisia", flag: "🇲🇾", color: "#d97a4f",
+      briefing: "audio/briefings/ipoh.m4a",
       order: 6, mapX: 42, mapY: 44, dates: "25 ago", tagline: "Temples dins la roca",
       relic: { name: "El Cristall d'Estany", icon: "gem", desc: "Ipoh es va fer rica amb l'estany: al segle XIX tenia una de les mines més grans del món." },
       intro: "Ciutat envoltada de muntanyes de pedra plenes de coves, temples amagats i cafè blanc.",
@@ -322,6 +328,7 @@ const GUILD = {
     },
     {
       id: "penang", name: "Georgetown", country: "Malàisia", flag: "🇲🇾", color: "#e8607d",
+      briefing: "audio/briefings/penang.m4a",
       order: 7, mapX: 37, mapY: 35, dates: "26–27 ago", tagline: "La ciutat museu al carrer",
       relic: { name: "El Pinzell Viu", icon: "brush", desc: "Georgetown és Patrimoni de la Humanitat: un museu de murals i cultures a l'aire lliure." },
       intro: "L'illa de Penang: carrers plens d'art, temples, mansions xineses i el millor menjar de Malàisia.",
@@ -379,6 +386,7 @@ const GUILD = {
     },
     {
       id: "perhentian", name: "Illes Perhentian", country: "Malàisia", flag: "🇲🇾", color: "#2f9e8f",
+      briefing: "audio/briefings/perhentian.m4a",
       order: 8, mapX: 57, mapY: 34, dates: "28–30 ago", tagline: "El paradís sota l'aigua",
       relic: { name: "El Corall Encantat", icon: "coral", desc: "El corall sembla una roca, però és un animal viu fet de milers de pòlips diminuts." },
       intro: "Aigua transparent, tortugues, taurons amics i jardins de corall plens de color.",
@@ -432,6 +440,7 @@ const GUILD = {
     },
     {
       id: "singapore", name: "Singapur", country: "Singapur", flag: "🇸🇬", color: "#7b57ff",
+      briefing: "audio/briefings/singapore.m4a",
       order: 9, mapX: 49, mapY: 71, dates: "31 ago", tagline: "La ciutat del futur",
       relic: { name: "L'Arbre de Llum", icon: "tree", desc: "Els superarbres dels Gardens by the Bay recullen sol de dia i s'il·luminen de nit." },
       intro: "L'última parada: una ciutat-estat futurista, verda i tan neta que multa per tirar brossa.",

@@ -1,10 +1,20 @@
 /* Service Worker — The Explorers Guild (offline) */
-const CACHE = "guild-v2-36";
+const CACHE = "guild-v2-40";
 const ASSETS = [
   "./", "./index.html",
   "./css/app.css", "./css/fonts.css",
   "./js/data.js", "./js/ui.js", "./js/store.js", "./js/app.js",
   "./audio/adventures-begin.m4a",
+  "./audio/briefings/00-intro.mp3",
+  "./audio/briefings/doha.m4a",
+  "./audio/briefings/kl.m4a",
+  "./audio/briefings/borneo.m4a",
+  "./audio/briefings/kl2.m4a",
+  "./audio/briefings/cameron.m4a",
+  "./audio/briefings/ipoh.m4a",
+  "./audio/briefings/penang.m4a",
+  "./audio/briefings/perhentian.m4a",
+  "./audio/briefings/singapore.m4a",
   "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png",
   "./fonts/nunito_XRXV3I6Li01BKofIMeaBXso.woff2",
