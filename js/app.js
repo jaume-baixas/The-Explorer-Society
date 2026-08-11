@@ -395,7 +395,8 @@ const App = (() => {
       </a>`;
   }
   /* ===================== BRIEFING (àudio de missió) ===================== */
-  let brAudio = null, brCur = null, brKey = null;
+  let brAudio = null, brCur = null, brKey = null, brLastHash = null;
+  function stopBriefing() { if (brAudio && !brAudio.paused) { try { brAudio.pause(); brAudio.currentTime = 0; } catch (e) {} } }
   function brFmt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function brTick() {
     if (!brAudio || !brKey) return;
@@ -1077,6 +1078,8 @@ const App = (() => {
     const view = $("view"), nav = $("nav");
     if (!Store.onboarded() || forceOnboard) { view.innerHTML = viewOnboard(); nav.innerHTML = ""; document.body.className = "screen-plain cin-body"; startCinematic(); return; }
     document.body.className = "";
+    const curHash = location.hash || "#/";
+    if (curHash !== brLastHash) { stopBriefing(); brLastHash = curHash; }   // atura el briefing en canviar de pantalla
     const { seg, arg } = parse(); let html, tab = "#/";
     if (["", "ruta", "passport", "collec", "equip"].includes(seg)) lastList = location.hash || "#/";
     switch (seg) {
